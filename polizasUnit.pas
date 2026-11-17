@@ -5,17 +5,17 @@ interface
 
     type
         datosPoliza = record
-            numPol : String[32];
-            DNI : tDNI;
+            numPol : String[32]; //
+            DNI : tDNI; // 
             fecha : record
                 carga : tFecha;
                 vigenciaDesde : tFecha;
                 vigenciaHasta : tFecha;
             end;
-            marca : tMarca;
-            modelo : tModelo;
-            yearVehicle : Word;  //Me rehuso a utilizar "anioVehiculo", por más que sea lo ideal.
-            patente : tPatente;
+            marca : tMarca; //
+            modelo : tModelo; //
+            yearVehicle : Word;  //
+            patente : tPatente; 
             sumaAsegurada : Real;
             cobertura : tipoCobertura;
             valorCuota : Real;
@@ -40,4 +40,5 @@ implementation
         poliza.fecha.vigenciaHasta.A := 2026;
         poliza.cobertura := terceroCompleto;
     end;
+
 end.

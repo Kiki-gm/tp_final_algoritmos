@@ -804,231 +804,244 @@ implementation
         end;
     end;
 
-    // Aca mati 🤓
-
     function valorAseguradoPoliza(poliza : datosPoliza) : Real;
     var
-        montoBase,multB, multM : Real;
+        montoBase, multB, multM, multY : Real;
         b : tMarca;
         m : tModelo;
+        yearV : word;
     begin
         b := lowercase(poliza.marca);
         m := lowercase(poliza.modelo);
+        yearV := poliza.yearVehicle;
 
+        //Modificador según tipo de cobertura
         case poliza.cobertura of 
-            responsabilidadCivil: montoBase := 10000;  
-            incendioYRoboTotal: montoBase := 16750;
-            incendioYRoboTotalYParcial: montoBase := 19300;
-            terceroCompleto: montoBase := 23500;
-            todoRiesgo: montoBase := 29150;
+            responsabilidadCivil: montoBase := 0.6;  
+            incendioYRoboTotal: montoBase := 0.75;
+            incendioYRoboTotalYParcial: montoBase := 0.85;
+            terceroCompleto: montoBase := 1.05;
+            todoRiesgo: montoBase := 1.2;
         end;
 
+        {Modificadores según marca y Modelo. Se considera el valor en dólares (estimado) de cada combinación 
+         de marca y modelo, así como un modificador que busca transmitir su riesgo de robo. Los modelos más
+         populares suelen ser más comunes, y por lo tanto, es más fácil sobrepasar sus defensas y efectuar un 
+         robo exitoso, lo que incurre un riesgo para las aseguradoras}
         case b of
-            'fiat':
-            begin
-                multB := 1.2;
-                case m of
-                    'cronos': multM := 1.05;
-                    'palio': multM := 1.15;
-                    'uno': multM := 1.1;
-                    'siena': multM := 1.075;
-                    'toro': multM := 1.1;
-                    'strada': multM := 1.0;
+
+        'fiat':
+                begin
+                    multB := 1.12;
+                    case m of
+                        'cronos': multM := 18500 * 1.05;
+                        'palio': multM := 7500 * 1.15;
+                        'uno': multM := 6500 * 1.1;
+                        'siena': multM := 7000  * 1.075;
+                        'toro': multM := 29000 * 1.1;
+                        'strada': multM := 21000 * 1.0;
+                    end;
                 end;
-            end;
-            'peugeot':
-            begin
-                multB := 1.1675;
-                case m of
-                    '208': multM := 1.05;
-                    '206': multM := 1.05;
-                    '207 compact': multM := 1.075;
-                    'partner': multM := 1.1;
-                    '308': multM := 1.02;
-                    '2008': multM := 1.0999;
+                'peugeot':
+                begin
+                    multB := 1.10675;
+                    case m of
+                        '208': multM := 19500 * 1.05;
+                        '206': multM := 4800 * 1.05;
+                        '207 compact': multM := 6200 * 1.075;
+                        'partner': multM := 18000 * 1.1;
+                        '308': multM := 12500 * 1.02;
+                        '2008': multM := 26500 * 1.0999;
+                    end;
                 end;
-            end;
-            'citroen':
-            begin
-                multB := 1.15;
-                case m of
-                    'c3': multM := 1.1;
-                    'Berlingo': multM := 1.3;
-                    'c4 cactus': multM := 1.15;
-                    'c4 lounge': multM := 1.2;
-                    'c3 aircross': multM := 1.22;
-                    'basalt': multM := 1.2;
+                'citroen':
+                begin
+                    multB := 1.1;
+                    case m of
+                        'c3': multM := 18500 * 1.1;
+                        'Berlingo': multM := 18500 * 1.25;
+                        'c4 cactus': multM := 21500 * 1.15;
+                        'c4 lounge': multM := 13000 * 1.2;
+                        'c3 aircross': multM := 21000 * 1.22;
+                        'basalt': multM := 20000 * 1.2;
+                    end;
                 end;
-            end;
-            'jeep':
-            begin
-                multB := 1.2;
-                case m of
-                    'renegade': multM := 1.1;
-                    'compass': multM := 1.2;
-                    'commander': multM := 1.125;
-                    'grand cherokee': multM := 1.1;
-                    'cherokee': multM := 1.225;
-                    'wrangler': multM := 1.2;
+                'jeep':
+                begin
+                    multB := 1.025;
+                    case m of
+                        'renegade': multM := 27500 * 1.1;
+                        'compass': multM := 36000 * 1.2;
+                        'commander': multM := 48000 * 1.125;
+                        'grand cherokee': multM := 65000 * 1.1;
+                        'cherokee': multM := 22000 * 1.225;
+                        'wrangler': multM := 62000 * 1.2;
+                    end;
                 end;
-            end;
-            'toyota':
-            begin
-                multB := 1.3;
-                case m of
-                    'hilux': multM := 1.2;
-                    'corola': multM := 1.4;
-                    'etios': multM := 1.1;
-                    'yaris': multM := 1.15;
-                    'corola cross': multM := 1.2;
-                    'yaris cross': multM := 1.15;
-                    'sw4': multM := 1.075;
+                'toyota':
+                begin
+                    multB := 1.0375;
+                    case m of
+                        'hilux': multM := 38000 * 1.2;
+                        'corola': multM := 25000 * 1.15;
+                        'etios': multM := 12500 * 1.1;
+                        'yaris': multM := 20500 * 1.15;
+                        'corola cross': multM := 31000 * 1.2;
+                        'yaris cross': multM := 26000 * 1.15;
+                        'sw4': multM := 58000 * 1.075;
+                    end;
                 end;
-            end;
-            'chevrolet':
-            begin
-                multB := 1.25;
-                case m of
-                    'corsa': multM := 1.085;
-                    'classic': multM := 1.075;
-                    'onix': multM := 1.1;
-                    'tracker': multM := 1.125;
-                    'cruze': multM := 1.1;
-                    's10': multM := 1.05;
-                    'prisma': multM := 1.2;
+                'chevrolet':
+                begin
+                    multB := 1.12;
+                    case m of
+                        'corsa': multM := 5500 * 1.085;
+                        'classic': multM := 6500 * 1.075;
+                        'onix': multM := 19000 * 1.1;
+                        'tracker': multM := 24500 * 1.125;
+                        'cruze': multM := 18500 * 1.1;
+                        's10': multM := 36000 * 1.05;
+                        'prisma': multM := 11500 * 1.2;
+                    end;
                 end;
-            end;
-            'volkswagen':
-            begin
-                multB := 1.3;
-                case m of
-                    'gol': multM := 1.15;
-                    'amarok': multM := 1.4;
-                    'suran': multM := 1.3;
-                    'polo': multM := 1.2;
-                    't-cross': multM := 1.175;
-                    'tera': multM := 1.1;
-                    'taos': multM := 1.1;
+                'volkswagen':
+                begin
+                    multB := 1.15;
+                    case m of
+                        'gol': multM := 9500 * 1.15;
+                        'amarok': multM := 42000 * 1.25;
+                        'suran': multM := 9500 * 1.3;
+                        'polo': multM := 21500 * 1.2;
+                        't-cross': multM := 27000 * 1.175;
+                        'tera': multM := 22500 * 1.1;
+                        'taos': multM := 34000 * 1.1;
+                    end;
                 end;
-            end;
-            'hyundai':
-            begin
-                multB := 1.1;
-                case m of
-                    'tucson': multM := 1.1;
-                    'creta': multM := 1.15;
-                    'hb20': multM := 1.01;
-                    'santa fe': multM := 1.2;
-                    'i10': multM := 1.075;
-                    'grand i10': multM := 1.1;
-                    'h1': multM := 1.025;
+                'hyundai':
+                begin
+                    multB := 1.1;
+                    case m of
+                        'tucson': multM := 35000 * 1.1;
+                        'creta': multM := 26500 * 1.15;
+                        'hb20': multM := 19000 * 1.01;
+                        'santa fe': multM := 45000 * 1.2;
+                        'i10': multM := 8500 * 1.075;
+                        'grand i10': multM := 11000 * 1.1;
+                        'h1': multM := 24000 * 1.025;
+                    end;
                 end;
-            end;
-            'kia':
-            begin
-                multB := 1.05;
-                case m of
-                    'sportage': multM := 1.1;
-                    'cerato': multM := 1.0333;
-                    'k3': multM := 1.2;
-                    'rio': multM := 1.2;
-                    'seltos': multM := 1.125;
-                    'sorento': multM := 1.1;
+                'kia':
+                begin
+                    multB := 1.05;
+                    case m of
+                        'sportage': multM := 37000 * 1.1;
+                        'cerato': multM := 17500 * 1.0333;
+                        'k3': multM := 21500 * 1.2;
+                        'rio': multM := 14500 * 1.2;
+                        'seltos': multM := 28500 * 1.125;
+                        'sorento': multM := 46000 * 1.1;
+                    end;
                 end;
-            end;
-            'nissan':
-            begin
-                multB := 1.2;
-                case m of
-                    'frontier': multM := 1.3;
-                    'kicks': multM := 1.2;
-                    'versa': multM := 1.15;
-                    'march': multM := 1.12;
-                    'note': multM := 1.06969;
-                    'sentra': multM := 1.1;
+                'nissan':
+                begin
+                    multB := 1.125;
+                    case m of
+                        'frontier': multM := 35500 * 1.3;
+                        'kicks': multM := 24500 * 1.2;
+                        'versa': multM := 19500 * 1.15;
+                        'march': multM := 10500 * 1.12;
+                        'note': multM := 11500 * 1.06969;
+                        'sentra': multM := 25500 * 1.1;
+                    end;
                 end;
-            end;
-            'renault':
-            begin
-                multB := 1.3;
-                case m of
-                    'kangoo': multM := 1.3;
-                    'sandero': multM := 1.15;
-                    'clio': multM := 1.275;
-                    'duster': multM := 1.25;
-                    'logan': multM := 1.1;
-                    'kardian': multM := 1.025;
+                'renault':
+                begin
+                    multB := 1.15;
+                    case m of
+                        'kangoo': multM := 19500 * 1.3;
+                        'sandero': multM := 12500 * 1.15;
+                        'clio': multM := 6500 * 1.275;
+                        'duster': multM := 22500 * 1.25;
+                        'logan': multM := 11500 * 1.1;
+                        'kardian': multM := 21500 * 1.025;
+                    end;
                 end;
-            end;
-            'suzuki':
-            begin
-                multB := 1.225;
-                case m of
-                    'ax 100': multM := 1.1;         
-                    'gn 125': multM := 1.00001;      
-                    'gixxer 150': multM := 1.00002;            
-                    'fun': multM := 1.00003;
-                    'vitara': multM := 1.09991;
-                    'grand vitara': multM := 1.2;
-                    'swift': multM := 1.2;
+                'suzuki':
+                begin
+                    multB := 1.2;
+                    case m of
+                        'ax 100': multM := 1300 * 1.1;
+                        'gn 125': multM := 2100 * 1.00001;
+                        'gixxer 150': multM := 2900 * 1.00002;
+                        'fun': multM := 5200 * 1.00003;
+                        'vitara': multM := 17500 * 1.09991;
+                        'grand vitara': multM := 14000 * 1.2;
+                        'swift': multM := 16500 * 1.2; 
+                    end;
                 end;
-            end;
-            'ford':
-            begin
-                multB := 1.4;
-                case m of
-                    'ranger': multM := 1.4;
-                    'ecosport': multM := 1.1;
-                    'ka': multM := 1.15;
-                    'fiesta': multM := 1.35;
-                    'focus': multM := 1.3;
-                    'territory': multM := 1.2;
+                'ford':
+                begin
+                    multB := 1.25;
+                    case m of
+                        'ranger': multM := 39500 * 1.4;
+                        'ecosport': multM := 13500 * 1.1;
+                        'ka': multM := 9500 * 1.15;
+                        'fiesta': multM := 10500 * 1.3;
+                        'focus': multM := 13000 * 1.3;
+                        'territory': multM := 33500 * 1.2;
+                    end;
                 end;
-            end;
-            'honda':
-            begin
-                multB := 1.35;
-                case m of
-                    'wave 110': multM := 1.2;           
-                    'cg 150 titan': multM := 1.1275;       
-                    'glh 150': multM := 1.2;           
-                    'xr 150l': multM := 1.15;              
-                    'xr 250 tornado': multM := 1.1;   
-                    'hr-v': multM := 1.12;
-                    'cr-v': multM := 1.075;
-                    'civic': multM := 1.3;
-                    'fit': multM := 1.115;
+                'honda':
+                begin
+                    multB := 1.15;
+                    case m of
+                        'wave 110': multM := 1650 * 1.2;
+                        'cg 150 titan': multM := 2200 * 1.1275;
+                        'glh 150': multM := 2400 * 1.2;
+                        'xr 150l': multM := 3100 * 1.15;
+                        'xr 250 tornado': multM := 5200 * 1.1;
+                        'hr-v': multM := 29500 * 1.12;
+                        'cr-v': multM := 43000 * 1.075;
+                        'civic': multM := 26000 * 1.35;
+                        'fit': multM := 13500 * 1.115;
+                    end;
                 end;
-            end;
-            'mazda':
-            begin
-                multB := 1.0025;
-                case m of   
-                    '323': multM := 1.1;
-                    '626': multM := 1.12;
-                    'b2500': multM := 1.175;
-                    'b2900': multM := 1.2;
-                    'mx-3': multM := 1.1;
-                    'mx-5 miata': multM := 1.12;
-                    'mpv': multM := 1.1;
+                'mazda':
+                begin
+                    multB := 1.0025;
+                    case m of
+                        '323': multM := 3200 * 1.1;
+                        '626': multM := 4200 * 1.12;
+                        'b2500': multM := 7500 * 1.175;
+                        'b2900': multM := 8500 * 1.2;
+                        'mx-3': multM := 5500 * 1.1;
+                        'mx-5 miata': multM := 22000 * 1.12;
+                        'mpv': multM := 4800 * 1.1;
+                    end;
                 end;
-            end;
-            'changan':
-            begin
-                multB := 1.2;
-                case m of   
-                    'cs55 plus': multM := 1.235;
-                    'cs15': multM := 1.1;
-                    'cs35 plus': multM := 1.15;
-                    'eado plus': multM := 1.155;
-                    'hunter': multM := 1.245;
-                    'md201': multM := 1.2;
-                    'star': multM := 1.15;
+                'changan':
+                begin
+                    multB := 1.09;
+                    case m of
+                        'cs55 plus': multM := 25500 * 1.2;
+                        'cs15': multM := 15500 * 1.1;
+                        'cs35 plus': multM := 19500 * 1.15;
+                        'eado plus': multM := 18000 * 1.155;
+                        'hunter': multM := 26500 * 1.2;
+                        'md201': multM := 12500 * 1.2;
+                        'star': multM := 11500 * 1.15;
+                    end;
                 end;
-            end;
         end;
 
-        valorAseguradoPoliza := montoBase * multB * multM;
+        if (yearV > 2020) then
+            multY := 1 + ((yearV - 2020) / 40) //Más nuevo = más caro
+        else if yearV > 2005 then
+            multY := 0.8 + ((yearV - 2005) / 40) //No tan nuevo = menos caro, pero sigue aumentando con cada año que se avanza.
+        else
+            multY := 1.1 + (1961 / (1961 + (yearV - 1961) * 100 )); //Más viejo = más caro (si yearV es 1961, da "multY = 1.1 + 1", y mientras más subís, más se reduce el multiplicador)
+
+        valorAseguradoPoliza := montoBase * multB * multM * multY;
 
     end;
 

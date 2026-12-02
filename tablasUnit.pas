@@ -169,7 +169,6 @@ const
         teclaPresionada : tecla;
         salir, redibujar, puedeAchicar : Boolean;
 
-        { Dibuja una fila (titulos o datos) usando las funciones de interfazDeUsuarioUnit }
         procedure dibujarFila(y : LongInt; const textos : listaTexto; esTitulo : Boolean);
         var
             columna : LongInt;

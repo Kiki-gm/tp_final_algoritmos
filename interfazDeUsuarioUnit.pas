@@ -1,5 +1,5 @@
 unit interfazDeUsuarioUnit;
-
+{$codePage UTF-8}
 
 
 interface

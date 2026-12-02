@@ -20,6 +20,7 @@ interface
 
     function suprimirEspacios(fullName: String): String;
 
+    function diferenciaEntreFechas(fecha1 : tFecha; fecha2: tFecha) : Word;
     function obtenerTextoCobertura(cov : tipoCobertura) : String;
 
     procedure verificarNombre(fullname : tApellidoYNombres; var valid : boolean; var error : String);
@@ -33,7 +34,6 @@ interface
 
     function valorAseguradoPoliza(poliza : datosPoliza) : Real;
     function valorCuotaPoliza(poliza : datosPoliza) : Real;
-
     
 implementation
 
@@ -376,7 +376,7 @@ implementation
     procedure verificarCel(phoneNum : tCelular; var valid : boolean; var error : String);
     begin
         valid := True;
-        if (Length(phoneNum) > 21) or (Length(phoneNum) < 8) then
+        if (Length(phoneNum) > 8) or (Length(phoneNum) < 21) then
         begin
             valid := False; //Incluendo prefijos y no sé qué no sé cuánto, este debería ser el largo máximo en el mundo.
             error := 'Numero ingresado no valido';
@@ -446,7 +446,8 @@ implementation
     end;
 
     procedure verificarMarca(brand : tMarca; var valid : boolean; var error : String);
-    var temp : String;
+    var 
+        temp : String;
     begin
         valid := true;
         temp := LowerCase(brand);
@@ -474,7 +475,8 @@ implementation
     end;
 
     procedure verificarModelo(model : tModelo; brand : tMarca; var valid : boolean; var error : String);
-    var b,m : String;
+    var 
+        b,m : String;
     begin
         valid := false;
         error := 'Modelo no asegurado';
@@ -1027,47 +1029,69 @@ implementation
 
     end;
 
+    function diferenciaEntreFechas(fecha1 : tFecha; fecha2: tFecha) : Word;
+    var
+        temp : tFecha;
+        tempM, tempA : Integer;
+        dias : LongInt;
+    begin
+        if (fecha1.A > fecha2.A) or 
+           ((fecha1.A = fecha2.A) and (fecha1.M > fecha2.M)) or 
+           ((fecha1.A = fecha2.A) and (fecha1.M = fecha2.M) and (fecha1.D > fecha2.D)) then
+        begin
+           temp := fecha2;
+           fecha2 := fecha1;
+           fecha1 := temp;
+        end;
+
+        if (fecha1.A = fecha2.A) and (fecha1.M = fecha2.M) then
+            dias := fecha2.D - fecha1.D
+        else
+        begin
+            dias := diasDelMes(fecha1.M, fecha1.A) - fecha1.D;
+
+            tempM := fecha1.M;
+            tempA := fecha1.A;
+            if tempM = 12 then
+            begin
+                tempM := 1;
+                tempA := tempA + 1;
+            end
+            else
+                tempM := tempM + 1;
+
+            { Meses completos que hay entre medio }
+            while (tempA <> fecha2.A) or (tempM <> fecha2.M) do
+            begin
+                dias := dias + diasDelMes(tempM, tempA);
+                if tempM = 12 then
+                begin
+                    tempM := 1;
+                    tempA := tempA + 1;
+                end
+                else
+                    tempM := tempM + 1;
+            end;
+
+            dias := dias + fecha2.D;
+        end;
+
+        diferenciaEntreFechas := dias;
+    end;
+
     {Se determina la cantidad de meses a pagar, y se divide la suma total por eso.}
     function valorCuotaPoliza(poliza : datosPoliza) : Real;
     var
-        tempTotal : Real;
-        tempA1, tempA2 : word;
-        tempM1, tempM2 : 1..12;
-        tempD1, tempD2, diasMesIni, diasMesFin : 1..31;
-        contM : Word;
+        dias : Word;
         mesesExactos : Real;
     begin
-        tempTotal := poliza.sumaAsegurada;
-        tempA1 := poliza.fecha.vigenciadesde.A; 
-        tempA2 := poliza.fecha.vigenciaHasta.A; 
-        tempM1 := poliza.fecha.vigenciaDesde.M;
-        tempM2 := poliza.fecha.vigenciaHasta.M; 
-        tempD1 := poliza.fecha.vigenciaDesde.D;
-        tempD2 := poliza.fecha.vigenciaHasta.D;
-        contM := 0;
+        dias := diferenciaEntreFechas(poliza.fecha.vigenciaDesde, poliza.fecha.vigenciaHasta);
+        mesesExactos := dias / (365.25 / 12); // el promedio de dias por mes, 30.4375 
 
-        {Mientras el año sea menor o igual, se cuentan los meses a cobrar, 
-         comenzando por el mes desde y terminando en el mes del año hasta}
-        while (tempM1 <= tempM2) and (tempA1 <= tempA2) do
-        begin
-            inc(contM);  
-            if tempM1 = 12 then
-            begin
-                tempM1 := 1;
-                inc(tempA1);
-            end
-            else
-                inc(tempM1);
-            
-        end; 
-        
-        {Las empresas de pólizas son muy finas en sus cálculos: consideran hasta el día.
-         Se toma el valor total calculando de meses abarcados, y se resta del inicio y el
-         final, según el día de comienzo y de fin}
-        diasMesIni := diasDelMes(poliza.fecha.vigenciaDesde.M,poliza.fecha.vigenciaDesde.A);
-        diasMesFin := diasDelMes(poliza.fecha.vigenciaHasta.M,poliza.fecha.vigenciaHasta.A);
-        mesesExactos := contM - (1/diasMesIni * (tempD1 - 1)) - ((1/diasMesFin) * (diasMesFin - (tempD2-1)));
-    
-        valorCuotaPoliza := tempTotal/mesesExactos; //Considerar que internamente, se suele trabajar con 6 decimales en las empresas de pólizas.
+        if mesesExactos > 0 then
+            valorCuotaPoliza := poliza.sumaAsegurada / mesesExactos
+        else
+            valorCuotaPoliza := poliza.sumaAsegurada;
     end;
+
 end.

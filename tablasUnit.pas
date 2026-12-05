@@ -3,14 +3,26 @@ unit tablasUnit;
 
 {
     Unit para renderizar tablas tipo planilla en toda la consola.
-    Los datos se guardan en listas enlazadas (listaTextoUnit y listaFilasUnit).
 
-    Uso:
-        var tabla : registroTabla;
+    Codigo de ejemplo:
 
         inicializarTabla(tabla, 3);
         cargarTitulo(tabla, 0, 'Nombre');
-        cargarEnCelda(tabla, 0, 0, 'Juan');   fila 0, columna 0
+        cargarTitulo(tabla, 1, 'Patente');
+        cargarTitulo(tabla, 2, 'Poliza');
+    
+        agregarColumna(tabla);
+        cargarTitulo(tabla, 3, 'Vencimiento');
+    
+        for i := 0 to 59 do
+        begin
+            Str(i + 1, s);
+            cargarEnCelda(tabla, i, 0, 'Cliente ' + s);
+            cargarEnCelda(tabla, i, 1, 'AB' + s + 'CD');
+            cargarEnCelda(tabla, i, 2, 'P-' + s);
+            cargarEnCelda(tabla, i, 3, '01/01/2027');
+        end;
+    
         mostrarTabla(tabla);
         liberarTabla(tabla);
 
@@ -36,7 +48,7 @@ procedure liberarTabla(var tabla : registroTabla);
 function cantidadFilas(const tabla : registroTabla) : LongInt;
 function cantidadColumnas(const tabla : registroTabla) : LongInt;
 function obtenerCelda(const tabla : registroTabla; fila : LongInt; columna : LongInt) : String;
-procedure mostrarTabla(const tabla : registroTabla);
+procedure mostrarTabla(var tabla : registroTabla);
 
 
 implementation
@@ -154,74 +166,102 @@ const
         obtenerCelda := obtenerDeFilas(tabla.filas, fila + 1, columna + 1);
     end;
 
-    procedure mostrarTabla(const tabla : registroTabla);
+    procedure mostrarTabla(var tabla : registroTabla);
     var
         ventana : infoVentana;
         terminal : Vector2;
         anchos : listaEnteros;
-        pTexto : punteroNodoTexto;
-        pFila : punteroNodoFila;
-        c, mayor, suma, limite : LongInt;
+        mayor, suma, limite : LongInt;
         extra, sobrante, incremento : LongInt;
-        pAncho : punteroNodoEntero;
-        filasPorPagina, totalPaginas, pagina, i, saltear, totalFilas : LongInt;
+        filasPorPagina, totalPaginas, pagina, i, totalFilas : LongInt;
         textoPie, sPagina, sTotal, sFilas : String;
-        teclaPresionada : tecla;
         salir, redibujar, puedeAchicar : Boolean;
 
-        procedure dibujarFila(y : LongInt; const textos : listaTexto; esTitulo : Boolean);
+        procedure dibujarCelda(texto : String; ancho : LongInt; esTitulo : Boolean; esUltima : Boolean);
+        begin
+            if esTitulo then
+                escribirSeguido(ventana, centrar(texto, ancho), Yellow)
+            else
+                escribirSeguido(ventana, ajustar(texto, ancho), White);
+
+            if not esUltima then
+                escribirSeguido(ventana, ' | ', Blue);
+        end;
+
+        procedure dibujarTitulos(y : LongInt);
         var
             columna : LongInt;
-            texto : String;
-            color : Byte;
-            pT : punteroNodoTexto;
-            pA : punteroNodoEntero;
         begin
             ventana.cursor.x := 3;
             ventana.cursor.y := y;
-            pT := textos.first;
-            pA := anchos.first;
+            iniciarRecorridoListaTexto(tabla.titulos);
+            iniciarRecorridoListaEnteros(anchos);
 
             for columna := 1 to tabla.columnas do
             begin
-                if pT <> Nil then
-                    texto := pT^.data
-                else
-                    texto := '';
+                dibujarCelda(obtenerActualListaTexto(tabla.titulos), obtenerActualListaEnteros(anchos),
+                             true, columna = tabla.columnas);
+                avanzarListaTexto(tabla.titulos);
+                avanzarListaEnteros(anchos);
+            end;
+        end;
 
-                if esTitulo then
-                    color := Yellow
-                else
-                    color := White;
+        procedure dibujarFilaActual(y : LongInt);
+        var
+            columna : LongInt;
+        begin
+            ventana.cursor.x := 3;
+            ventana.cursor.y := y;
+            iniciarRecorridoCeldas(tabla.filas);
+            iniciarRecorridoListaEnteros(anchos);
 
-                if esTitulo then
-                    escribirSeguido(ventana, centrar(texto, pA^.data), color)
-                else
-                    escribirSeguido(ventana, ajustar(texto, pA^.data), color);
-                if columna < tabla.columnas then
-                    escribirSeguido(ventana, ' | ', Blue);
-
-                if pT <> Nil then
-                    pT := pT^.next;
-                pA := pA^.next;
+            for columna := 1 to tabla.columnas do
+            begin
+                dibujarCelda(obtenerCeldaActual(tabla.filas), obtenerActualListaEnteros(anchos),
+                             false, columna = tabla.columnas);
+                avanzarCelda(tabla.filas);
+                avanzarListaEnteros(anchos);
             end;
         end;
 
         procedure dibujarSeparador(y : LongInt);
         var
             columna : LongInt;
-            pA : punteroNodoEntero;
         begin
             ventana.cursor.x := 3;
             ventana.cursor.y := y;
-            pA := anchos.first;
+            iniciarRecorridoListaEnteros(anchos);
 
             for columna := 1 to tabla.columnas do
             begin
-                escribirSeguido(ventana, repetir('-', pA^.data), Blue);
+                escribirSeguido(ventana, repetir('-', obtenerActualListaEnteros(anchos)), Blue);
                 if columna < tabla.columnas then
                     escribirSeguido(ventana, '-+-', Blue);
-                pA := pA^.next;
+                avanzarListaEnteros(anchos);
+            end;
+        end;
+
+        procedure procesarTecla(t : tecla);
+        begin
+            case t of
+                izquierda:
+                begin
+                    if pagina > 0 then
+                        pagina := pagina - 1
+                    else
+                        pagina := totalPaginas - 1;
+                    redibujar := true;
+                end;
+                derecha:
+                begin
+                    if pagina < totalPaginas - 1 then
+                        pagina := pagina + 1
+                    else
+                        pagina := 0;
+                    redibujar := true;
+                end;
+                escape:
+                    salir := true;
             end;
         end;
 
@@ -235,29 +275,29 @@ const
 
         inicializarListaEnteros(anchos);
 
-        pTexto := tabla.titulos.first;
-        while pTexto <> Nil do
+        iniciarRecorridoListaTexto(tabla.titulos);
+        while hayActualListaTexto(tabla.titulos) do
         begin
-            if Length(pTexto^.data) < anchoMinimoColumna then
+            if Length(obtenerActualListaTexto(tabla.titulos)) < anchoMinimoColumna then
                 agregarAListaEnteros(anchos, anchoMinimoColumna)
             else
-                agregarAListaEnteros(anchos, Length(pTexto^.data));
-            pTexto := pTexto^.next;
+                agregarAListaEnteros(anchos, Length(obtenerActualListaTexto(tabla.titulos)));
+            avanzarListaTexto(tabla.titulos);
         end;
 
-        pFila := tabla.filas.first;
-        while pFila <> Nil do
+        iniciarRecorridoFilas(tabla.filas);
+        while hayFilaActual(tabla.filas) do
         begin
-            c := 0;
-            pTexto := pFila^.celdas.first;
-            while pTexto <> Nil do
+            iniciarRecorridoCeldas(tabla.filas);
+            iniciarRecorridoListaEnteros(anchos);
+            while hayCeldaActual(tabla.filas) do
             begin
-                c := c + 1;
-                if Length(pTexto^.data) > obtenerDeListaEnteros(anchos, c) then
-                    modificarDeListaEnteros(anchos, c, Length(pTexto^.data));
-                pTexto := pTexto^.next;
+                if Length(obtenerCeldaActual(tabla.filas)) > obtenerActualListaEnteros(anchos) then
+                    modificarActualListaEnteros(anchos, Length(obtenerCeldaActual(tabla.filas)));
+                avanzarCelda(tabla.filas);
+                avanzarListaEnteros(anchos);
             end;
-            pFila := pFila^.next;
+            avanzarFila(tabla.filas);
         end;
 
         suma := sumaDeListaEnteros(anchos);
@@ -280,23 +320,23 @@ const
             extra := limite - suma;
             sobrante := extra;
 
-            pAncho := anchos.first;
-            while pAncho <> Nil do
+            iniciarRecorridoListaEnteros(anchos);
+            while hayActualListaEnteros(anchos) do
             begin
-                incremento := (extra * pAncho^.data) div suma;
-                pAncho^.data := pAncho^.data + incremento;
+                incremento := (extra * obtenerActualListaEnteros(anchos)) div suma;
+                modificarActualListaEnteros(anchos, obtenerActualListaEnteros(anchos) + incremento);
                 sobrante := sobrante - incremento;
-                pAncho := pAncho^.next;
+                avanzarListaEnteros(anchos);
             end;
 
             while sobrante > 0 do
             begin
-                pAncho := anchos.first;
-                while (pAncho <> Nil) and (sobrante > 0) do
+                iniciarRecorridoListaEnteros(anchos);
+                while hayActualListaEnteros(anchos) and (sobrante > 0) do
                 begin
-                    pAncho^.data := pAncho^.data + 1;
+                    modificarActualListaEnteros(anchos, obtenerActualListaEnteros(anchos) + 1);
                     sobrante := sobrante - 1;
-                    pAncho := pAncho^.next;
+                    avanzarListaEnteros(anchos);
                 end;
             end;
         end;
@@ -323,22 +363,15 @@ const
                 TextColor(Blue);
                 dibujarCaja(ventana.topLeft, ventana.bottomRight);
 
-                dibujarFila(inicioY + 1, tabla.titulos, true);
+                dibujarTitulos(inicioY + 1);
                 dibujarSeparador(inicioY + 2);
 
-                pFila := tabla.filas.first;
-                saltear := pagina * filasPorPagina;
-                while (saltear > 0) and (pFila <> Nil) do
-                begin
-                    pFila := pFila^.next;
-                    saltear := saltear - 1;
-                end;
-
+                posicionarEnFila(tabla.filas, (pagina * filasPorPagina) + 1);
                 i := 0;
-                while (i < filasPorPagina) and (pFila <> Nil) do
+                while (i < filasPorPagina) and hayFilaActual(tabla.filas) do
                 begin
-                    dibujarFila(inicioY + 3 + i, pFila^.celdas, false);
-                    pFila := pFila^.next;
+                    dibujarFilaActual(inicioY + 3 + i);
+                    avanzarFila(tabla.filas);
                     i := i + 1;
                 end;
 
@@ -356,27 +389,10 @@ const
                 redibujar := false;
             end;
 
-            teclaPresionada := leerTecla;
-            case teclaPresionada of
-                izquierda:
-                begin
-                    if pagina > 0 then
-                        pagina := pagina - 1
-                    else
-                        pagina := totalPaginas - 1;
-                    redibujar := true;
-                end;
-                derecha:
-                begin
-                    if pagina < totalPaginas - 1 then
-                        pagina := pagina + 1
-                    else
-                        pagina := 0;
-                    redibujar := true;
-                end;
-                escape:
-                    salir := true;
-            end;
+            procesarTecla(leerTecla);
+
+            while KeyPressed and (not salir) do
+                procesarTecla(leerTecla);
         until salir;
 
         liberarListaEnteros(anchos);

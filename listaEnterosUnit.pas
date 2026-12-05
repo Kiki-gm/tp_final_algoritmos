@@ -14,6 +14,7 @@ type
     listaEnteros = record
         first : punteroNodoEntero;
         last : punteroNodoEntero;
+        actual : punteroNodoEntero;
         size : LongInt;
     end;
 
@@ -23,6 +24,11 @@ function obtenerDeListaEnteros(const l : listaEnteros; pos : LongInt) : LongInt;
 procedure modificarDeListaEnteros(var l : listaEnteros; pos : LongInt; d : LongInt);
 function sumaDeListaEnteros(const l : listaEnteros) : LongInt;
 function posicionDelMayor(const l : listaEnteros) : LongInt;
+procedure iniciarRecorridoListaEnteros(var l : listaEnteros);
+function hayActualListaEnteros(const l : listaEnteros) : Boolean;
+function obtenerActualListaEnteros(const l : listaEnteros) : LongInt;
+procedure modificarActualListaEnteros(var l : listaEnteros; d : LongInt);
+procedure avanzarListaEnteros(var l : listaEnteros);
 procedure liberarListaEnteros(var l : listaEnteros);
 
 
@@ -32,6 +38,7 @@ implementation
     begin
         l.first := Nil;
         l.last := Nil;
+        l.actual := Nil;
         l.size := 0;
     end;
 
@@ -115,6 +122,36 @@ implementation
         posicionDelMayor := mayor;
     end;
 
+    procedure iniciarRecorridoListaEnteros(var l : listaEnteros);
+    begin
+        l.actual := l.first;
+    end;
+
+    function hayActualListaEnteros(const l : listaEnteros) : Boolean;
+    begin
+        hayActualListaEnteros := l.actual <> Nil;
+    end;
+
+    function obtenerActualListaEnteros(const l : listaEnteros) : LongInt;
+    begin
+        if l.actual = Nil then
+            obtenerActualListaEnteros := 0
+        else
+            obtenerActualListaEnteros := l.actual^.data;
+    end;
+
+    procedure modificarActualListaEnteros(var l : listaEnteros; d : LongInt);
+    begin
+        if l.actual <> Nil then
+            l.actual^.data := d;
+    end;
+
+    procedure avanzarListaEnteros(var l : listaEnteros);
+    begin
+        if l.actual <> Nil then
+            l.actual := l.actual^.next;
+    end;
+
     procedure liberarListaEnteros(var l : listaEnteros);
     var
         n : punteroNodoEntero;
@@ -126,6 +163,7 @@ implementation
             Dispose(n);
         end;
         l.last := Nil;
+        l.actual := Nil;
         l.size := 0;
     end;
 

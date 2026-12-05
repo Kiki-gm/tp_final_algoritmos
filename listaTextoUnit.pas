@@ -14,6 +14,7 @@ type
     listaTexto = record
         first : punteroNodoTexto;
         last : punteroNodoTexto;
+        actual : punteroNodoTexto;
         size : LongInt;
     end;
 
@@ -23,6 +24,11 @@ function listaTextoVacia(const l : listaTexto) : Boolean;
 procedure agregarAListaTexto(var l : listaTexto; d : String);
 function obtenerDeListaTexto(const l : listaTexto; pos : LongInt) : String;
 procedure modificarDeListaTexto(var l : listaTexto; pos : LongInt; d : String);
+procedure iniciarRecorridoListaTexto(var l : listaTexto);
+function hayActualListaTexto(const l : listaTexto) : Boolean;
+function obtenerActualListaTexto(const l : listaTexto) : String;
+procedure modificarActualListaTexto(var l : listaTexto; d : String);
+procedure avanzarListaTexto(var l : listaTexto);
 procedure liberarListaTexto(var l : listaTexto);
 
 
@@ -32,6 +38,7 @@ implementation
     begin
         l.first := Nil;
         l.last := Nil;
+        l.actual := Nil;
         l.size := 0;
     end;
 
@@ -92,6 +99,36 @@ implementation
         end;
     end;
 
+    procedure iniciarRecorridoListaTexto(var l : listaTexto);
+    begin
+        l.actual := l.first;
+    end;
+
+    function hayActualListaTexto(const l : listaTexto) : Boolean;
+    begin
+        hayActualListaTexto := l.actual <> Nil;
+    end;
+
+    function obtenerActualListaTexto(const l : listaTexto) : String;
+    begin
+        if l.actual = Nil then
+            obtenerActualListaTexto := ''
+        else
+            obtenerActualListaTexto := l.actual^.data;
+    end;
+
+    procedure modificarActualListaTexto(var l : listaTexto; d : String);
+    begin
+        if l.actual <> Nil then
+            l.actual^.data := d;
+    end;
+
+    procedure avanzarListaTexto(var l : listaTexto);
+    begin
+        if l.actual <> Nil then
+            l.actual := l.actual^.next;
+    end;
+
     procedure liberarListaTexto(var l : listaTexto);
     var
         n : punteroNodoTexto;
@@ -103,6 +140,7 @@ implementation
             Dispose(n);
         end;
         l.last := Nil;
+        l.actual := Nil;
         l.size := 0;
     end;
 

@@ -1,123 +1,51 @@
 unit listadosUnit;
 
 interface
-uses archivoPolizasUnit, archivoClientesUnit, clientesUnit, polizasUnit;
+    uses archivoPolizasUnit, archivoClientesUnit, clientesUnit, polizasUnit, arbolClientesUnit, arbolPolizasUnit, tiposUnit, tablasUnit;
 
-const //Placeholder.
-    n = 5;
+    procedure listados(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes; var arbolClientesAyN : tArbolClientes; var arbolPolizas : tArbolPolizas);
 
-type //Placeholder. Modificar según sea necesario.
-    tDatoLista = Integer;
-    tLista = record
-        elem : array[1..n] OF tDatoLista;
-        tam : byte;
-    end;
-
-procedure listaCrear(var l : tLista);
-procedure listaAgregar(var l : tLista; x: tDatoLista);
-procedure listaRecuperar(var l : tLista;pos : byte; x : tDatoLista);
-procedure listaModificar(var l : tLista; pos : byte; var x : tDatoLista);
-function listaLlena(var l: tLista): boolean;
-function listaVacia(var l: tLista): boolean;
-function listaSize(var l: tLista): byte;
-procedure listaOrdenar(var l : tLista; pos : byte);
-procedure listaBurbuja(var l : tLista);
-procedure listaBorrar(var l : tLista; pos : byte; var x : tDatoLista);
-procedure listaMostrar(var l : tLista);
 
 implementation
 
-    procedure listaCrear(var l : tLista);
-    begin
-        l.tam := 0;
-    end;
-
-    procedure listaAgregar(var l : tLista; x: tDatoLista);
-    begin
-        inc(l.tam);
-        l.elem[l.tam] := x;
-    end;
-
-    procedure listaRecuperar(var l : tLista;pos : byte; x : tDatoLista);
-    begin
-        x := l.elem[pos];
-    end;
-
-    procedure listaModificar(var l : tLista; pos : byte; var x : tDatoLista);
-    begin
-        l.elem[pos] := x;
-    end;
-
-    function listaLlena(var l: tLista): boolean;
-    begin
-        listaLlena := l.tam = N;
-    end;
-
-    function listaVacia(var l: tLista): boolean;
-    begin
-        listaVacia := l.tam = N;
-    end;
-
-    function listaSize(var l: tLista):byte;
-    begin
-        listaSize := l.tam;
-    end;
-
-    procedure listaOrdenar(var l : tLista; pos : byte);
-    var 
-        i : 1..n;
-    begin
-        for i := pos to listaSize(l)-1 do
+    procedure listados(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes; var arbolClientesAyN : tArbolClientes; var arbolPolizas : tArbolPolizas);
+       
+        procedure listadoClientesOrdAyN(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes);
+        const
+            cantColumnas = 5;
+        var
+            regT : registroTabla;
+            i : integer;
+            cliente : datosCliente;
         begin
-            l.elem[i] := l.elem[i+1];  
-        end;
-    end;
+            i := 0;
+            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes); //Probablemente acoplamiento. Considerar remover después.
+            inicializarTabla(regT, cantColumnas);
+            cargarTitulo(regT, 0, 'Apellido y Nombre');
+            cargarTitulo(regT, 1,'DNI');
+            cargarTitulo(regT, 2,'Dirección');
+            cargarTitulo(regT, 3,'Teléfono');
+            cargarTitulo(regT, 4,'E-Mail');
 
-    procedure listaBorrar(var l : tLista; pos : byte; var x : tDatoLista);
-    begin
-
-        x := l.elem[pos];
-
-        if pos <> listaSize(l) then
-        begin
-            listaOrdenar(l, pos);  
-        end;
-
-        dec(l.tam);
-
-    end;
-
-    procedure listaBurbuja(var l : tLista);
-    var
-        i, j : byte;
-        temp1, temp2 : tDatoLista;
-
-    begin
-        for i := 1 to listaSize(l)-1 do
-        begin
-            for j := 1 to listaSize(l)-i do
+            iniciarRecorridoArbolClientes(arbolClientesDNI);
+            while hayActualArbolClientes(arbolClientesDNI) do
             begin
-                listaRecuperar(l,j,temp1);
-                listaRecuperar(l,j+1,temp2);
-
-                if temp1 > temp2 then
-                begin
-                listaModificar(l, j, temp2);
-                listaModificar(l, j+1, temp1);
-                end;  
+                cliente := obtenerClienteActualArbolClientes(arbolClientesDNI);
+                cargarEnCelda(regT, i, 0, cliente.apellidoYNombres);
+                cargarEnCelda(regT, i, 1, cliente.DNI);
+                cargarEnCelda(regT, i, 2, cliente.direccion);
+                cargarEnCelda(regT, i, 3, cliente.celular);
+                cargarEnCelda(regT, i, 4, cliente.email);
+                Inc(i);
+                avanzarArbolClientes(arbolClientesDNI);
             end;
+
+            mostrarTabla(regT);
+            liberarTabla(regT);
         end;
+   
+    begin
+        listadoClientesOrdAyN(archivoDeClientes, archivoDePolizas, arbolClientesDNI);
     end;
 
-    procedure listaMostrar(var l : tLista);
-    var
-        i : byte;
-        x : tDatoLista;
-    begin
-        for i := 1 to listaSize(l) do
-        begin
-            listaRecuperar(l,i,x);
-            Writeln(x);
-        end;
-    end;
 end.

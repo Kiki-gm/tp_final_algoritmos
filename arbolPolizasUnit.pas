@@ -1,4 +1,4 @@
-unit arbolPolizas;
+unit arbolPolizasUnit;
 
 {
     Arbol AVL de polizas, ordenado por DNI y, a igual DNI, por patente (la misma clave que usa

@@ -1,4 +1,4 @@
-unit arbolClientes;
+unit arbolClientesUnit;
 
 {
     Arbol AVL de clientes, ordenado por DNI. Cada nodo guarda dos datos: el cliente (copia de lo
@@ -12,6 +12,15 @@ unit arbolClientes;
         pos := buscarPosicionClientePorDNI(arbol, '12345678');      -1 si no existe
         liberarArbolClientes(arbol);
 
+    Recorrido en orden (sirve para el arbol por DNI y para el de apellido y nombre), sin punteros desde afuera:
+        iniciarRecorridoArbolClientes(arbol);
+        while hayActualArbolClientes(arbol) do
+        begin
+            cliente := obtenerClienteActualArbolClientes(arbol);
+            pos := obtenerPosicionActualArbolClientes(arbol);
+            avanzarArbolClientes(arbol);
+        end;
+
     agregarCliente(archivoClientesUnit) reordena el archivo por DNI, y eso cambia las posiciones 
     de los clientes que quedan despues del nuevo. Despues de cada alta hay que volver a llamar a
     cargarArbolClientesOrdDNI. Las modificaciones de un cliente existente no mueven nada, hay que usar: 
@@ -21,6 +30,9 @@ unit arbolClientes;
 interface
 
 uses tiposUnit, clientesUnit, archivoClientesUnit;
+
+const
+    maxPilaArbolClientes = 64;
 
 type
     datosArbolCliente = record
@@ -42,6 +54,8 @@ type
     tArbolClientes = record
         raiz : punteroNodoCliente;
         size : LongInt;
+        pila : array[1..maxPilaArbolClientes] of punteroNodoCliente;
+        tope : Integer;
     end;
 
 procedure inicializarArbolClientes(var a : tArbolClientes);
@@ -54,10 +68,13 @@ function dimensionArbolClientes(const a : tArbolClientes) : LongInt;
 function alturaArbolClientes(const a : tArbolClientes) : Integer;
 procedure recorrerArbolClientes(const a : tArbolClientes; accion : tAccionArbolCliente);
 procedure liberarArbolClientes(var a : tArbolClientes);
+procedure iniciarRecorridoArbolClientes(var a : tArbolClientes);
+function hayActualArbolClientes(const a : tArbolClientes) : Boolean;
+function obtenerClienteActualArbolClientes(const a : tArbolClientes) : datosCliente;
+function obtenerPosicionActualArbolClientes(const a : tArbolClientes) : Integer;
+procedure avanzarArbolClientes(var a : tArbolClientes);
 
 //Subprogramas para Arbol ordenado por Apellido y Nombre del punto 1 de la sección listados
-procedure insertarNodoOrdAyN(var raiz : punteroNodoCliente; const dato : datosArbolCliente; var insertado : Boolean);
-function buscarNodoOrdAyN(raiz : punteroNodoCliente; AyN : tApellidoYNombres) : punteroNodoCliente;
 procedure agregarAArbolClientesOrdAyN(var a : tArbolClientes; c : datosCliente; pos : Integer);
 procedure cargarArbolClientesOrdAyN(var a : tArbolClientes; var arch : tArchivoClientes);
 procedure modificarClienteEnArbolOrdAyN(var a : tArbolClientes; c : datosCliente);
@@ -213,6 +230,7 @@ implementation
     begin
         a.raiz := Nil;
         a.size := 0;
+        a.tope := 0;
     end;
 
     procedure agregarAArbolClientesOrdDNI(var a : tArbolClientes; c : datosCliente; pos : Integer);
@@ -292,6 +310,66 @@ implementation
     begin
         liberarNodo(a.raiz);
         a.size := 0;
+        a.tope := 0;
+    end;
+
+    procedure iniciarRecorridoArbolClientes(var a : tArbolClientes);
+    var
+        n : punteroNodoCliente;
+    begin
+        a.tope := 0;
+        n := a.raiz;
+
+        while n <> Nil do
+        begin
+            Inc(a.tope);
+            a.pila[a.tope] := n;
+            n := n^.izq;
+        end;
+    end;
+
+    function hayActualArbolClientes(const a : tArbolClientes) : Boolean;
+    begin
+        hayActualArbolClientes := a.tope > 0;
+    end;
+
+    function obtenerClienteActualArbolClientes(const a : tArbolClientes) : datosCliente;
+    var
+        vacio : datosCliente;
+    begin
+        if a.tope > 0 then
+            obtenerClienteActualArbolClientes := a.pila[a.tope]^.data.cliente
+        else
+        begin
+            inicializarCliente(vacio, '');
+            obtenerClienteActualArbolClientes := vacio;
+        end;
+    end;
+
+    function obtenerPosicionActualArbolClientes(const a : tArbolClientes) : Integer;
+    begin
+        if a.tope > 0 then
+            obtenerPosicionActualArbolClientes := a.pila[a.tope]^.data.posicion
+        else
+            obtenerPosicionActualArbolClientes := -1;
+    end;
+
+    procedure avanzarArbolClientes(var a : tArbolClientes);
+    var
+        n : punteroNodoCliente;
+    begin
+        if a.tope > 0 then
+        begin
+            n := a.pila[a.tope]^.der;
+            Dec(a.tope);
+
+            while n <> Nil do
+            begin
+                Inc(a.tope);
+                a.pila[a.tope] := n;
+                n := n^.izq;
+            end;
+        end;
     end;
 
     

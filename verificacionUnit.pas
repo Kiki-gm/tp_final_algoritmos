@@ -376,7 +376,7 @@ implementation
     procedure verificarCel(phoneNum : tCelular; var valid : boolean; var error : String);
     begin
         valid := True;
-        if (Length(phoneNum) > 8) or (Length(phoneNum) < 21) then
+        if (Length(phoneNum) < 8) or (Length(phoneNum) > 21) then
         begin
             valid := False; //Incluendo prefijos y no sé qué no sé cuánto, este debería ser el largo máximo en el mundo.
             error := 'Numero ingresado no valido';

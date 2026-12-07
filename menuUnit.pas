@@ -3,7 +3,8 @@ unit menuUnit;
 
 interface
 
-uses crt, interfazDeUsuarioUnit, archivoClientesUnit, archivoPolizasUnit, clientesUnit, polizasUnit, verificacionUnit, estadisticasUnit, listadosUnit, tiposUnit; 
+uses crt, interfazDeUsuarioUnit, archivoClientesUnit, archivoPolizasUnit, clientesUnit, polizasUnit, verificacionUnit, 
+     estadisticasUnit, listadosUnit, tiposUnit, arbolClientes, arbolPolizas, tablasUnit; 
 
 procedure menuPrincipal;
 
@@ -13,6 +14,9 @@ implementation
         minA = 1800;
         maxA = 2008;
 
+    var //Se asignan variables globales en forma provisional. Luego, se las adaptará para ser locales.
+        arbolClientesDNI, arbolClientesAyN : tArbolClientes;
+        arbolPolizasDNIPat : tArbolPolizas; 
 
     procedure salirDelPrograma(var clientsF : tArchivoClientes);
     var
@@ -439,7 +443,7 @@ implementation
             k : tecla;
             salir, confirmado : Boolean;
             menuConfirmacion : registroMenu;
-            seleccionConfirmacion : Integer;
+            seleccionConfirmacion, pos : Integer;
         begin
             inicializarFormulario(form, modoEditar);
             salir := false;
@@ -460,6 +464,12 @@ implementation
                                 editarCampoTexto(cliente, form, confirmado);
                                 if confirmado then
                                     EscribirArchivoClientes(f, indiceRegistro, cliente);
+                                    if form.seleccion = 1 then
+                                        if arbolClientesAyN.raiz <> Nil then
+                                        begin
+                                            liberarArbolClientes(arbolClientesAyN);
+                                            cargarArbolClientesOrdAyN(arbolClientesAyN, f); 
+                                        end;  
                                 dibujarFila(cliente, form, form.seleccion);
                             end;
                             3:
@@ -485,6 +495,8 @@ implementation
                                 begin
                                     cliente.estado := not cliente.estado;
                                     EscribirArchivoClientes(f, indiceRegistro, cliente);
+                                    pos := busquedaBinariaDNI(f, cliente.DNI);
+                                    agregarAArbolClientesOrdDNI(arbolClientesDNI, cliente, pos);
                                 end;
 
                                 ClrScr;
@@ -1584,9 +1596,60 @@ implementation
         end;
     end;
 
-    procedure listado;
+    procedure mostrarNombres(const c : datosArbolCliente);
     begin
-        
+        writeln(c.cliente.apellidoYNombres);
+    end;
+
+    procedure listadoClientesOrdAyN(var cf : tArchivoClientes; var pf : tArchivoPolizas);
+    const
+        cantColumnas = 5;
+    var
+        regT : registroTabla;
+        i : integer;
+
+        procedure extraerDatosNodo(node : punteroNodoCliente; var info : datosCliente; var dataPosition : integer);
+        begin
+            info := node^.data.cliente;  
+            dataPosition := node^.data.posicion;
+        end;
+
+        procedure cargarArbolEnTabla(var node : punteroNodoCliente; var k : integer; var tabla : registroTabla);
+        var 
+            nodeData : datosCliente;
+            pos : integer;
+        begin
+            if node <> Nil then
+            begin
+                cargarArbolEnTabla(node^.izq, k, tabla);
+                extraerDatosNodo(node, nodeData, pos);
+                cargarEnCelda(tabla, k, 0, nodeData.apellidoYNombres);
+                cargarEnCelda(tabla, k, 1, nodeData.DNI);
+                cargarEnCelda(tabla, k, 2, nodeData.direccion);
+                cargarEnCelda(tabla, k, 3, nodeData.celular);
+                cargarEnCelda(tabla, k, 4, nodeData.email);
+                inc(k);
+                cargarArbolEnTabla(node^.der, k, tabla);
+            end;
+        end;
+
+    begin
+        i := 0;
+        cargarArbolClientesOrdAyN(arbolClientesDNI, cf); //Probablemente acoplamiento. Considerar remover después.
+        inicializarTabla(regT, cantColumnas);
+        cargarTitulo(regT, 0, 'Apellido y Nombre');
+        cargarTitulo(regT, 1,'DNI');
+        cargarTitulo(regT, 2,'Dirección');
+        cargarTitulo(regT, 3,'Teléfono');
+        cargarTitulo(regT, 4,'E-Mail');
+
+        cargarArbolEnTabla(arbolClientesDNI.raiz, i, regT);    
+        mostrarTabla(regT);
+        liberarTabla(regT);
+    end;
+
+    procedure listado();
+    begin
     end;
 
     procedure estadisticas; 
@@ -1603,6 +1666,9 @@ implementation
     begin
         inicializarArchivoClientes(archivoClientes, 'clientes.dat');
         inicializarArchivoPolizas(archivoPolizas, 'polizas.dat');
+        inicializarArbolClientes(arbolClientesDNI);
+        inicializarArbolClientes(arbolClientesAyN);
+        inicializarArbolPolizas(arbolPolizasDNIPat);
 
         inicializarMenu(menuPrincipal);
         agregarOpcion(menuPrincipal, 'Gestion de clientes');
@@ -1621,7 +1687,7 @@ implementation
                 -1: salirDelPrograma(archivoClientes);
                 1: gestionDeClientes(archivoClientes);
                 2: gestionDePolizas(archivoClientes, archivoPolizas);
-                3: listado;
+                3: listadoClientesOrdAyN(archivoClientes, archivoPolizas);
                 4: estadisticas;
             end;
 

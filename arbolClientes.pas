@@ -8,14 +8,14 @@ unit arbolClientes;
         var arch : tArchivoClientes; arbol : tArbolClientes; pos : Integer;
 
         inicializarArbolClientes(arbol);
-        cargarArbolClientes(arbol, arch);
+        cargarArbolClientesOrdDNI(arbol, arch);
         pos := buscarPosicionClientePorDNI(arbol, '12345678');      -1 si no existe
         liberarArbolClientes(arbol);
 
     agregarCliente(archivoClientesUnit) reordena el archivo por DNI, y eso cambia las posiciones 
     de los clientes que quedan despues del nuevo. Despues de cada alta hay que volver a llamar a
-    cargarArbolClientes. Las modificaciones de un cliente existente no mueven nada, hay que usar: 
-    modificarClienteEnArbol.
+    cargarArbolClientesOrdDNI. Las modificaciones de un cliente existente no mueven nada, hay que usar: 
+    modificarClienteEnArbolOrdDNI.
 }
 
 interface
@@ -45,15 +45,24 @@ type
     end;
 
 procedure inicializarArbolClientes(var a : tArbolClientes);
-procedure cargarArbolClientes(var a : tArbolClientes; var arch : tArchivoClientes);
-procedure agregarAArbolClientes(var a : tArbolClientes; c : datosCliente; pos : Integer);
-procedure modificarClienteEnArbol(var a : tArbolClientes; c : datosCliente);
+procedure cargarArbolClientesOrdDNI(var a : tArbolClientes; var arch : tArchivoClientes);
+procedure agregarAArbolClientesOrdDNI(var a : tArbolClientes; c : datosCliente; pos : Integer);
+procedure modificarClienteEnArbolOrdDNI(var a : tArbolClientes; c : datosCliente);
 function buscarPosicionClientePorDNI(const a : tArbolClientes; dni : tDNI) : Integer;
-procedure obtenerClienteDeArbol(const a : tArbolClientes; dni : tDNI; var cliente : datosCliente; var encontrado : Boolean);
+procedure obtenerClienteDeArbolOrdDNI(const a : tArbolClientes; dni : tDNI; var cliente : datosCliente; var encontrado : Boolean);
 function dimensionArbolClientes(const a : tArbolClientes) : LongInt;
 function alturaArbolClientes(const a : tArbolClientes) : Integer;
 procedure recorrerArbolClientes(const a : tArbolClientes; accion : tAccionArbolCliente);
 procedure liberarArbolClientes(var a : tArbolClientes);
+
+//Subprogramas para Arbol ordenado por Apellido y Nombre del punto 1 de la sección listados
+procedure insertarNodoOrdAyN(var raiz : punteroNodoCliente; const dato : datosArbolCliente; var insertado : Boolean);
+function buscarNodoOrdAyN(raiz : punteroNodoCliente; AyN : tApellidoYNombres) : punteroNodoCliente;
+procedure agregarAArbolClientesOrdAyN(var a : tArbolClientes; c : datosCliente; pos : Integer);
+procedure cargarArbolClientesOrdAyN(var a : tArbolClientes; var arch : tArchivoClientes);
+procedure modificarClienteEnArbolOrdAyN(var a : tArbolClientes; c : datosCliente);
+function buscarPosicionClientePorAyN(const a : tArbolClientes; AyN : tApellidoYNombres) : Integer;
+procedure obtenerClienteDeArbolOrdAyN(const a : tArbolClientes; AyN : tApellidoYNombres; var cliente : datosCliente; var encontrado : Boolean);
 
 
 implementation
@@ -131,7 +140,7 @@ implementation
         end;
     end;
 
-    procedure insertarNodo(var raiz : punteroNodoCliente; const dato : datosArbolCliente; var insertado : Boolean);
+    procedure insertarNodoOrdDNI(var raiz : punteroNodoCliente; const dato : datosArbolCliente; var insertado : Boolean);
     var
         nuevo : punteroNodoCliente;
     begin
@@ -148,9 +157,9 @@ implementation
         else
         begin
             if dato.cliente.DNI < raiz^.data.cliente.DNI then
-                insertarNodo(raiz^.izq, dato, insertado)
+                insertarNodoOrdDNI(raiz^.izq, dato, insertado)
             else if dato.cliente.DNI > raiz^.data.cliente.DNI then
-                insertarNodo(raiz^.der, dato, insertado)
+                insertarNodoOrdDNI(raiz^.der, dato, insertado)
             else
                 insertado := false;
 
@@ -158,7 +167,7 @@ implementation
         end;
     end;
 
-    function buscarNodo(raiz : punteroNodoCliente; dni : tDNI) : punteroNodoCliente;
+    function buscarNodoOrdDNI(raiz : punteroNodoCliente; dni : tDNI) : punteroNodoCliente;
     var
         n : punteroNodoCliente;
         encontrado : Boolean;
@@ -176,7 +185,7 @@ implementation
                 n := n^.der;
         end;
 
-        buscarNodo := n;
+        buscarNodoOrdDNI := n;
     end;
 
     procedure recorrerNodo(n : punteroNodoCliente; accion : tAccionArbolCliente);
@@ -206,7 +215,7 @@ implementation
         a.size := 0;
     end;
 
-    procedure agregarAArbolClientes(var a : tArbolClientes; c : datosCliente; pos : Integer);
+    procedure agregarAArbolClientesOrdDNI(var a : tArbolClientes; c : datosCliente; pos : Integer);
     var
         dato : datosArbolCliente;
         insertado : Boolean;
@@ -215,12 +224,12 @@ implementation
         dato.posicion := pos;
         insertado := false;
 
-        insertarNodo(a.raiz, dato, insertado);
+        insertarNodoOrdDNI(a.raiz, dato, insertado);
         if insertado then
             Inc(a.size);
     end;
 
-    procedure cargarArbolClientes(var a : tArbolClientes; var arch : tArchivoClientes);
+    procedure cargarArbolClientesOrdDNI(var a : tArbolClientes; var arch : tArchivoClientes);
     var
         i : Integer;
         cliente : datosCliente;
@@ -230,15 +239,15 @@ implementation
         for i := 0 to ultimaLineaArchivoClientes(arch) do
         begin
             leerArchivoClientes(arch, i, cliente);
-            agregarAArbolClientes(a, cliente, i);
+            agregarAArbolClientesOrdDNI(a, cliente, i);
         end;
     end;
 
-    procedure modificarClienteEnArbol(var a : tArbolClientes; c : datosCliente);
+    procedure modificarClienteEnArbolOrdDNI(var a : tArbolClientes; c : datosCliente);
     var
         n : punteroNodoCliente;
     begin
-        n := buscarNodo(a.raiz, c.DNI);
+        n := buscarNodoOrdDNI(a.raiz, c.DNI);
         if n <> Nil then
             n^.data.cliente := c;
     end;
@@ -247,18 +256,18 @@ implementation
     var
         n : punteroNodoCliente;
     begin
-        n := buscarNodo(a.raiz, dni);
+        n := buscarNodoOrdDNI(a.raiz, dni);
         if n = Nil then
             buscarPosicionClientePorDNI := -1
         else
             buscarPosicionClientePorDNI := n^.data.posicion;
     end;
 
-    procedure obtenerClienteDeArbol(const a : tArbolClientes; dni : tDNI; var cliente : datosCliente; var encontrado : Boolean);
+    procedure obtenerClienteDeArbolOrdDNI(const a : tArbolClientes; dni : tDNI; var cliente : datosCliente; var encontrado : Boolean);
     var
         n : punteroNodoCliente;
     begin
-        n := buscarNodo(a.raiz, dni);
+        n := buscarNodoOrdDNI(a.raiz, dni);
         encontrado := n <> Nil;
         if encontrado then
             cliente := n^.data.cliente;
@@ -283,6 +292,114 @@ implementation
     begin
         liberarNodo(a.raiz);
         a.size := 0;
+    end;
+
+    
+    
+    procedure insertarNodoOrdAyN(var raiz : punteroNodoCliente; const dato : datosArbolCliente; var insertado : Boolean);
+    var
+        nuevo : punteroNodoCliente;
+    begin
+        if raiz = Nil then
+        begin
+            New(nuevo);
+            nuevo^.data := dato;
+            nuevo^.izq := Nil;
+            nuevo^.der := Nil;
+            nuevo^.altura := 1;
+            raiz := nuevo;
+            insertado := true;
+        end
+        else
+        begin
+            if dato.cliente.apellidoYNombres < raiz^.data.cliente.apellidoYNombres then
+                insertarNodoOrdAyN(raiz^.izq, dato, insertado)
+            else if dato.cliente.apellidoYNombres > raiz^.data.cliente.apellidoYNombres then
+                insertarNodoOrdAyN(raiz^.der, dato, insertado)
+            else
+                insertado := false;
+
+            balancear(raiz);
+        end;
+    end;
+
+    function buscarNodoOrdAyN(raiz : punteroNodoCliente; AyN : tApellidoYNombres) : punteroNodoCliente;
+    var
+        n : punteroNodoCliente;
+        encontrado : Boolean;
+    begin
+        n := raiz;
+        encontrado := false;
+
+        while (n <> Nil) and (not encontrado) do
+        begin
+            if AyN = n^.data.cliente.apellidoYNombres then
+                encontrado := true
+            else if AyN < n^.data.cliente.apellidoYNombres then
+                n := n^.izq
+            else
+                n := n^.der;
+        end;
+
+        buscarNodoOrdAyN := n;
+    end;
+
+    procedure agregarAArbolClientesOrdAyN(var a : tArbolClientes; c : datosCliente; pos : Integer);
+    var
+        dato : datosArbolCliente;
+        insertado : Boolean;
+    begin
+        dato.cliente := c;
+        dato.posicion := pos;
+        insertado := false;
+
+        insertarNodoOrdAyN(a.raiz, dato, insertado);
+        if insertado then
+            Inc(a.size);
+    end;
+
+    procedure cargarArbolClientesOrdAyN(var a : tArbolClientes; var arch : tArchivoClientes);
+    var
+        i : Integer;
+        cliente : datosCliente;
+    begin
+        liberarArbolClientes(a);
+
+        for i := 0 to ultimaLineaArchivoClientes(arch) do
+        begin
+            leerArchivoClientes(arch, i, cliente);
+            agregarAArbolClientesOrdAyN(a, cliente, i);
+        end;
+    end;
+
+    procedure modificarClienteEnArbolOrdAyN(var a : tArbolClientes; c : datosCliente);
+    var
+        n : punteroNodoCliente;
+    begin
+        n := buscarNodoOrdAyN(a.raiz, c.apellidoYNombres);
+        if n <> Nil then
+            n^.data.cliente := c;
+    end;
+
+    function buscarPosicionClientePorAyN(const a : tArbolClientes; AyN : tApellidoYNombres) : Integer;
+    var
+        n : punteroNodoCliente;
+    begin
+        n := buscarNodoOrdAyN(a.raiz, AyN);
+        if n = Nil then
+            buscarPosicionClientePorAyN := -1
+        else
+            buscarPosicionClientePorAyN := n^.data.posicion;
+    end;
+
+    procedure obtenerClienteDeArbolOrdAyN(const a : tArbolClientes; AyN : tApellidoYNombres; var cliente : datosCliente; var encontrado : Boolean);
+    var
+        n : punteroNodoCliente;
+    begin
+        n := buscarNodoOrdAyN(a.raiz, AyN);
+        encontrado := n <> Nil;
+        if encontrado then
+            cliente := n^.data.cliente;
     end;
 
 end.

@@ -20,7 +20,7 @@ implementation
             cliente : datosCliente;
         begin
             i := 0;
-            cargarArbolClientesOrdAyN(arbolClientes, archivoClientes); //No es acoplamiento ya que se necesitaria actualizar el arbol previamente a utilizarlo, y es ideal llamarlo en donde se lo va a utilizar que afuera de donde se lo vaya a utilizar.
+            cargarArbolClientesOrdAyN(arbolClientes, archivoClientes);
             inicializarTabla(regT, cantColumnas);
             encabezadoTabla(regT, 'Listado de clientes');
             cargarTitulo(regT, 0, 'Apellido y Nombre');
@@ -57,6 +57,7 @@ implementation
             poliza : datosPoliza;
             teclaPresionada : tecla;
             dni : tDNI;
+            AyN : tApellidoYNombres;
             i, seleccionActual : integer;
             tempString, tempString2, cobertura : String;
             year1, year2, month1, month2, day1, day2 : String[4];
@@ -102,6 +103,7 @@ implementation
                 else
                 begin
                     dni := cliente.DNI;
+                    AyN := cliente.apellidoYNombres;
                     i := 0;
                     cargarArbolPolizas(arbolPolizas, archivoPolizas);
                     inicializarTabla(regT, cantColumnas);
@@ -153,6 +155,7 @@ implementation
                     
                     mostrarTabla(regT);
                     liberarTabla(regT);
+                    readkey;
                 end;
             end; 
         end;

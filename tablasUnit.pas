@@ -32,7 +32,7 @@ unit tablasUnit;
 
 interface
 
-uses crt, interfazDeUsuarioUnit, listaTextoUnit, listaFilasUnit, listaEnterosUnit;
+uses crt, interfazDeUsuarioUnit, listaTextoUnit, listaFilasUnit, listaEnterosUnit, tiposUnit;
 
 type
     registroTabla = record

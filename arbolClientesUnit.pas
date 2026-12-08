@@ -51,7 +51,10 @@ type
         altura : Integer;
     end;
 
+    tOrdenArbolClientes = (sinOrden, ordenDNI, ordenAyN);
+
     tArbolClientes = record
+        orden : tOrdenArbolClientes;
         raiz : punteroNodoCliente;
         size : LongInt;
         pila : array[1..maxPilaArbolClientes] of punteroNodoCliente;
@@ -60,6 +63,7 @@ type
 
 procedure inicializarArbolClientes(var a : tArbolClientes);
 procedure cargarArbolClientesOrdDNI(var a : tArbolClientes; var arch : tArchivoClientes);
+procedure asegurarArbolClientesOrdDNI(var a : tArbolClientes; var arch : tArchivoClientes);
 procedure agregarAArbolClientesOrdDNI(var a : tArbolClientes; c : datosCliente; pos : Integer);
 procedure modificarClienteEnArbolOrdDNI(var a : tArbolClientes; c : datosCliente);
 function buscarPosicionClientePorDNI(const a : tArbolClientes; dni : tDNI) : Integer;
@@ -231,6 +235,7 @@ implementation
         a.raiz := Nil;
         a.size := 0;
         a.tope := 0;
+        a.orden := sinOrden;
     end;
 
     procedure agregarAArbolClientesOrdDNI(var a : tArbolClientes; c : datosCliente; pos : Integer);
@@ -259,6 +264,14 @@ implementation
             leerArchivoClientes(arch, i, cliente);
             agregarAArbolClientesOrdDNI(a, cliente, i);
         end;
+
+        a.orden := ordenDNI;
+    end;
+
+    procedure asegurarArbolClientesOrdDNI(var a : tArbolClientes; var arch : tArchivoClientes);
+    begin
+        if (a.orden <> ordenDNI) or (a.size <> FileSize(arch)) then
+            cargarArbolClientesOrdDNI(a, arch);
     end;
 
     procedure modificarClienteEnArbolOrdDNI(var a : tArbolClientes; c : datosCliente);
@@ -311,6 +324,7 @@ implementation
         liberarNodo(a.raiz);
         a.size := 0;
         a.tope := 0;
+        a.orden := sinOrden;
     end;
 
     procedure iniciarRecorridoArbolClientes(var a : tArbolClientes);
@@ -448,6 +462,8 @@ implementation
             leerArchivoClientes(arch, i, cliente);
             agregarAArbolClientesOrdAyN(a, cliente, i);
         end;
+
+        a.orden := ordenAyN;
     end;
 
     procedure modificarClienteEnArbolOrdAyN(var a : tArbolClientes; c : datosCliente);

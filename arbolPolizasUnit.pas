@@ -51,6 +51,7 @@ type
 
 procedure inicializarArbolPolizas(var a : tArbolPolizas);
 procedure cargarArbolPolizas(var a : tArbolPolizas; var arch : tArchivoPolizas);
+procedure asegurarArbolPolizas(var a : tArbolPolizas; var arch : tArchivoPolizas);
 procedure agregarAArbolPolizas(var a : tArbolPolizas; p : datosPoliza; pos : Integer);
 procedure modificarPolizaEnArbol(var a : tArbolPolizas; p : datosPoliza);
 function buscarPosicionPoliza(const a : tArbolPolizas; dni : tDNI; patente : tPatente) : Integer;
@@ -264,6 +265,12 @@ implementation
             leerArchivoPolizas(arch, i, poliza);
             agregarAArbolPolizas(a, poliza, i);
         end;
+    end;
+
+    procedure asegurarArbolPolizas(var a : tArbolPolizas; var arch : tArchivoPolizas);
+    begin
+        if a.size <> FileSize(arch) then
+            cargarArbolPolizas(a, arch);
     end;
 
     procedure modificarPolizaEnArbol(var a : tArbolPolizas; p : datosPoliza);

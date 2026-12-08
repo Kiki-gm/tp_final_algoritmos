@@ -16,7 +16,7 @@ implementation
         menuActual : registroMenu;
         tempString : String;
         teclaPresionada : tecla;
-        seleccionActual, indiceBusquedaBinaria : Integer;
+        seleccionActual, indiceCliente : Integer;
         cliente : datosCliente;
         registrado, stop : Boolean;
 
@@ -404,13 +404,19 @@ implementation
                 cliente := copia;
         end;
 
+        procedure guardarCliente(var f : tArchivoClientes; indiceRegistro : Integer; cliente : datosCliente);
+        begin
+            escribirArchivoClientes(f, indiceRegistro, cliente);
+            modificarClienteEnArbolOrdDNI(aClientes, cliente);
+        end;
+
         procedure menuModificacionCliente(var f : tArchivoClientes; indiceRegistro : Integer; var cliente : datosCliente);
         var
             form : registroFormulario;
             k : tecla;
             salir, confirmado : Boolean;
             menuConfirmacion : registroMenu;
-            seleccionConfirmacion, pos : Integer;
+            seleccionConfirmacion : Integer;
         begin
             inicializarFormulario(form, modoEditar);
             salir := false;
@@ -430,20 +436,14 @@ implementation
                             begin
                                 editarCampoTexto(cliente, form, confirmado);
                                 if confirmado then
-                                    EscribirArchivoClientes(f, indiceRegistro, cliente);
-                                    if form.seleccion = 1 then
-                                        if dimensionArbolClientes(aClientes) > 0 then
-                                        begin
-                                            liberarArbolClientes(aClientes);
-                                            cargarArbolClientesOrdAyN(aClientes, f); 
-                                        end;  
+                                    guardarCliente(f, indiceRegistro, cliente);
                                 dibujarFila(cliente, form, form.seleccion);
                             end;
                             3:
                             begin
                                 editarFecha(cliente, form, confirmado);
                                 if confirmado then
-                                    EscribirArchivoClientes(f, indiceRegistro, cliente);
+                                    guardarCliente(f, indiceRegistro, cliente);
                                 dibujarFila(cliente, form, 3);
                             end;
                             7:
@@ -461,9 +461,7 @@ implementation
                                 if seleccionConfirmacion = 1 then
                                 begin
                                     cliente.estado := not cliente.estado;
-                                    EscribirArchivoClientes(f, indiceRegistro, cliente);
-                                    pos := busquedaBinariaDNI(f, cliente.DNI);
-                                    agregarAArbolClientesOrdDNI(aClientes, cliente, pos);
+                                    guardarCliente(f, indiceRegistro, cliente);
                                 end;
 
                                 ClrScr;
@@ -547,6 +545,7 @@ implementation
                                 if todosCompletados(form) then
                                 begin
                                     agregarCliente(f, cliente);
+                                    cargarArbolClientesOrdDNI(aClientes, f);
                                     registrado := true;
                                     salir := true;
                                 end;
@@ -581,9 +580,10 @@ implementation
         begin
             tempString := completarCeros(tempString);
 
-            indiceBusquedaBinaria := busquedaBinariaDNI(f, tempString);
+            asegurarArbolClientesOrdDNI(aClientes, f);
+            indiceCliente := buscarPosicionClientePorDNI(aClientes, tempString);
 
-            if indiceBusquedaBinaria = -1 then
+            if indiceCliente = -1 then
             begin
                 ClrScr;
                 inicializarMenu(menuActual);
@@ -597,8 +597,8 @@ implementation
             end
             else
             begin
-                cliente := buscarDatosCliente(f, indiceBusquedaBinaria);
-                menuVisualizacionCliente(f, indiceBusquedaBinaria, cliente);
+                cliente := buscarDatosCliente(f, indiceCliente);
+                menuVisualizacionCliente(f, indiceCliente, cliente);
             end;
         end;
     end;

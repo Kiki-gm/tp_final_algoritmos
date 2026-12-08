@@ -697,6 +697,18 @@ implementation
             form.campoFecha := 0;
         end;
 
+        procedure registrarPoliza(var fPol : tArchivoPolizas; poliza : datosPoliza);
+        begin
+            agregarPoliza(fPol, poliza);
+            agregarAArbolPolizas(aPolizas, poliza, ultimaLineaArchivoPolizas(fPol));
+        end;
+
+        procedure guardarPoliza(var fPol : tArchivoPolizas; indiceRegistro : Integer; poliza : datosPoliza);
+        begin
+            escribirArchivoPolizas(fPol, indiceRegistro, poliza);
+            modificarPolizaEnArbol(aPolizas, poliza);
+        end;
+
         procedure menuFormularioPoliza(var fPol : tArchivoPolizas; modo : tModoFormularioPoliza; indiceRegistro : Integer; dni : tDNI; patente : tPatente; var poliza : datosPoliza; var registrado : Boolean);
         var
             form : registroFormularioPoliza;
@@ -843,9 +855,9 @@ implementation
                                     poliza := polizaCopia;
 
                                     if modo = modoAltaPoliza then
-                                        agregarPoliza(fPol, poliza)
+                                        registrarPoliza(fPol, poliza)
                                     else
-                                        escribirArchivoPolizas(fPol, indiceRegistro, poliza);
+                                        guardarPoliza(fPol, indiceRegistro, poliza);
 
                                     registrado := true;
                                     salir := true;
@@ -910,7 +922,7 @@ implementation
                                 if selConf = 1 then
                                 begin
                                     poliza.estado := not poliza.estado;
-                                    escribirArchivoPolizas(fPol, indiceRegistro, poliza);
+                                    guardarPoliza(fPol, indiceRegistro, poliza);
                                 end;
                             end;
                         end;
@@ -930,11 +942,13 @@ implementation
         begin
             dniStr := completarCeros(dniStr);
 
-            indicePoliza := buscarIndicePoliza(fPolizas, dniStr, patenteStr);
+            asegurarArbolPolizas(aPolizas, fPolizas);
+            indicePoliza := buscarPosicionPoliza(aPolizas, dniStr, patenteStr);
 
             if indicePoliza = -1 then
                 begin
-                    indiceCliente := busquedaBinariaDNI(fClientes, dniStr);
+                    asegurarArbolClientesOrdDNI(aClientes, fClientes);
+                    indiceCliente := buscarPosicionClientePorDNI(aClientes, dniStr);
                     
                     if indiceCliente <> -1 then
                     begin

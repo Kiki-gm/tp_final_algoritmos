@@ -20,7 +20,7 @@ implementation
             cliente : datosCliente;
         begin
             i := 0;
-            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes); //No es acoplamiento ya que se necesitaria actualizar el arbol previamente a utilizarlo, y es ideal llamarlo en donde se lo va a utilizar que afuera de donde se lo vaya a utilizar.
+            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes);
             inicializarTabla(regT, cantColumnas);
             cargarTitulo(regT, 0, 'Apellido y Nombre');
             cargarTitulo(regT, 1,'DNI');
@@ -99,7 +99,6 @@ implementation
                     agregarOpcion(menuActual, 'Salir');
                     seleccionActual := 1;
                     menuHorizontal('El DNI ' + tempString  + ' no esta registrado', menuActual, seleccionActual, 30, 1, 0, 0);
-                    writeln('WeeWoo');
                 end
                 else
                 begin
@@ -154,15 +153,17 @@ implementation
                     end;
                     
                     //mostrarCabecera(AyN, DNI);  ---------------> Recordar hacer.
-                    mostrarTabla(regT);
+                    mostrarTablaConEncabezado(regT, dni, AyN);
                     liberarTabla(regT);
+                    readkey;
                 end;
             end; 
         end;
 
 
     begin
-        listadoClientesOrdAyN(archivoDeClientes, archivoDePolizas, arbolClientesDNI, arbolPolizas);
+        listadoClientesOrdAyN(archivoDeClientes, archivoDePolizas, arbolClientesDNI);
+        listadoPolizasCliente(archivoDeClientes, archivoDePolizas, arbolClientesDNI, arbolPolizas);
     end;
 
 end.

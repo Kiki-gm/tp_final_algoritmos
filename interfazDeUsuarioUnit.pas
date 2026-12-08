@@ -35,6 +35,7 @@ procedure leerSoloTexto(var stringModificable : String; max : Word; var teclaRet
 function dimensionesDeTerminal : Vector2;
 procedure dibujarCaja(esquinaSuperiorIzquierda : Vector2; esquinaInferiorDerecha : Vector2);
 procedure dibujarEscape(salir : Boolean);
+procedure dibujarEncabezadoDNIAyN(dni : tDNI; AyN : tApellidoYNombres;  anchoMinimo : Word);
 procedure avanzarCursorVentana(var ventana : infoVentana);
 procedure escribirEnVentana(ventana : infoVentana; input : String);
 procedure escribirSeguido(var ventana : infoVentana; input : String; color : Byte);
@@ -545,6 +546,36 @@ implementation
         GotoXY(1,3);
         WriteLn('#-----------------#');
         TextColor(White);
+    end;
+
+    procedure dibujarEncabezadoDNIAyN(dni : tDNI; AyN : tApellidoYNombres;  anchoMinimo : Word); //Por obvias razones, no admite desplazamientos
+    const
+        alto = 3;
+    var
+        topLeft, bottomRight : Vector2;
+        dimensionesValidas : Boolean;
+    begin
+
+        bottomRight.x := dimensionesDeTerminal.x;
+        bottomright.y := alto;
+
+        if (anchoMinimo > (bottomRight.x - 24)) then
+            dimensionesValidas := false
+        else
+            dimensionesValidas := true;
+
+        if dimensionesValidas then
+        begin
+            topLeft.x := bottomRight.x - Length('Apellido y Nombre: ' + AyN + ' | DNI: ' + dni) - 4;
+            topLeft.y := 1;
+
+            TextColor(Blue);
+            dibujarCaja(topLeft,bottomRight);
+            GotoXY(bottomRight.x - Length('Apellido y Nombre: ' + AyN + ' | DNI: ' + dni) - 2, topLeft.y + 1);
+            TextColor(Yellow);
+            Write('Apellido y Nombre: ',AyN,' | DNI:', dni);
+            TextColor(White);
+        end;
     end;
 
     procedure inicializarMenu(var menuData : registroMenu);

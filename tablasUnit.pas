@@ -31,7 +31,7 @@ unit tablasUnit;
 
 interface
 
-uses crt, interfazDeUsuarioUnit, listaTextoUnit, listaFilasUnit, listaEnterosUnit;
+uses crt, interfazDeUsuarioUnit, listaTextoUnit, listaFilasUnit, listaEnterosUnit, tiposUnit;
 
 type
     registroTabla = record
@@ -49,6 +49,7 @@ function cantidadFilas(const tabla : registroTabla) : LongInt;
 function cantidadColumnas(const tabla : registroTabla) : LongInt;
 function obtenerCelda(const tabla : registroTabla; fila : LongInt; columna : LongInt) : String;
 procedure mostrarTabla(var tabla : registroTabla);
+procedure mostrarTablaConEncabezado(var tabla : registroTabla; dni : tDNI; AyN : tApellidoYNombres);
 
 
 implementation
@@ -359,6 +360,241 @@ const
             begin
                 ClrScr;
                 dibujarEscape(true);
+
+                TextColor(Blue);
+                dibujarCaja(ventana.topLeft, ventana.bottomRight);
+
+                dibujarTitulos(inicioY + 1);
+                dibujarSeparador(inicioY + 2);
+
+                posicionarEnFila(tabla.filas, (pagina * filasPorPagina) + 1);
+                i := 0;
+                while (i < filasPorPagina) and hayFilaActual(tabla.filas) do
+                begin
+                    dibujarFilaActual(inicioY + 3 + i);
+                    avanzarFila(tabla.filas);
+                    i := i + 1;
+                end;
+
+                Str(pagina + 1, sPagina);
+                Str(totalPaginas, sTotal);
+                Str(totalFilas, sFilas);
+                textoPie := 'Pagina ' + sPagina + '/' + sTotal + '  |  <- -> Cambiar pagina  |  Filas: ' + sFilas;
+                if Length(textoPie) > LongInt(terminal.x) - 1 then
+                    textoPie := Copy(textoPie, 1, LongInt(terminal.x) - 1);
+                ventana.cursor.x := 1;
+                ventana.cursor.y := terminal.y;
+                escribirSeguido(ventana, textoPie, LightBlue);
+                TextColor(White);
+
+                redibujar := false;
+            end;
+
+            procesarTecla(leerTecla);
+
+            while KeyPressed and (not salir) do
+                procesarTecla(leerTecla);
+        until salir;
+
+        liberarListaEnteros(anchos);
+        CursorOn;
+        ClrScr;
+    end;
+
+    procedure mostrarTablaConEncabezado(var tabla : registroTabla; dni : tDNI; AyN : tApellidoYNombres);
+    var
+        ventana : infoVentana;
+        terminal : Vector2;
+        anchos : listaEnteros;
+        mayor, suma, limite : LongInt;
+        extra, sobrante, incremento : LongInt;
+        filasPorPagina, totalPaginas, pagina, i, totalFilas : LongInt;
+        textoPie, sPagina, sTotal, sFilas : String;
+        salir, redibujar, puedeAchicar : Boolean;
+
+        procedure dibujarCelda(texto : String; ancho : LongInt; esTitulo : Boolean; esUltima : Boolean);
+        begin
+            if esTitulo then
+                escribirSeguido(ventana, centrar(texto, ancho), Yellow)
+            else
+                escribirSeguido(ventana, ajustar(texto, ancho), White);
+
+            if not esUltima then
+                escribirSeguido(ventana, ' | ', Blue);
+        end;
+
+        procedure dibujarTitulos(y : LongInt);
+        var
+            columna : LongInt;
+        begin
+            ventana.cursor.x := 3;
+            ventana.cursor.y := y;
+            iniciarRecorridoListaTexto(tabla.titulos);
+            iniciarRecorridoListaEnteros(anchos);
+
+            for columna := 1 to tabla.columnas do
+            begin
+                dibujarCelda(obtenerActualListaTexto(tabla.titulos), obtenerActualListaEnteros(anchos),
+                             true, columna = tabla.columnas);
+                avanzarListaTexto(tabla.titulos);
+                avanzarListaEnteros(anchos);
+            end;
+        end;
+
+        procedure dibujarFilaActual(y : LongInt);
+        var
+            columna : LongInt;
+        begin
+            ventana.cursor.x := 3;
+            ventana.cursor.y := y;
+            iniciarRecorridoCeldas(tabla.filas);
+            iniciarRecorridoListaEnteros(anchos);
+
+            for columna := 1 to tabla.columnas do
+            begin
+                dibujarCelda(obtenerCeldaActual(tabla.filas), obtenerActualListaEnteros(anchos),
+                             false, columna = tabla.columnas);
+                avanzarCelda(tabla.filas);
+                avanzarListaEnteros(anchos);
+            end;
+        end;
+
+        procedure dibujarSeparador(y : LongInt);
+        var
+            columna : LongInt;
+        begin
+            ventana.cursor.x := 3;
+            ventana.cursor.y := y;
+            iniciarRecorridoListaEnteros(anchos);
+
+            for columna := 1 to tabla.columnas do
+            begin
+                escribirSeguido(ventana, repetir('-', obtenerActualListaEnteros(anchos)), Blue);
+                if columna < tabla.columnas then
+                    escribirSeguido(ventana, '-+-', Blue);
+                avanzarListaEnteros(anchos);
+            end;
+        end;
+
+        procedure procesarTecla(t : tecla);
+        begin
+            case t of
+                izquierda:
+                begin
+                    if pagina > 0 then
+                        pagina := pagina - 1
+                    else
+                        pagina := totalPaginas - 1;
+                    redibujar := true;
+                end;
+                derecha:
+                begin
+                    if pagina < totalPaginas - 1 then
+                        pagina := pagina + 1
+                    else
+                        pagina := 0;
+                    redibujar := true;
+                end;
+                escape:
+                    salir := true;
+            end;
+        end;
+
+    begin
+        terminal := dimensionesDeTerminal;
+
+        ventana.topLeft.x := 1;
+        ventana.topLeft.y := inicioY;
+        ventana.bottomRight.x := terminal.x;
+        ventana.bottomRight.y := terminal.y - 1;
+
+        inicializarListaEnteros(anchos);
+
+        iniciarRecorridoListaTexto(tabla.titulos);
+        while hayActualListaTexto(tabla.titulos) do
+        begin
+            if Length(obtenerActualListaTexto(tabla.titulos)) < anchoMinimoColumna then
+                agregarAListaEnteros(anchos, anchoMinimoColumna)
+            else
+                agregarAListaEnteros(anchos, Length(obtenerActualListaTexto(tabla.titulos)));
+            avanzarListaTexto(tabla.titulos);
+        end;
+
+        iniciarRecorridoFilas(tabla.filas);
+        while hayFilaActual(tabla.filas) do
+        begin
+            iniciarRecorridoCeldas(tabla.filas);
+            iniciarRecorridoListaEnteros(anchos);
+            while hayCeldaActual(tabla.filas) do
+            begin
+                if Length(obtenerCeldaActual(tabla.filas)) > obtenerActualListaEnteros(anchos) then
+                    modificarActualListaEnteros(anchos, Length(obtenerCeldaActual(tabla.filas)));
+                avanzarCelda(tabla.filas);
+                avanzarListaEnteros(anchos);
+            end;
+            avanzarFila(tabla.filas);
+        end;
+
+        suma := sumaDeListaEnteros(anchos);
+        limite := (LongInt(terminal.x) - 4) - (3 * (tabla.columnas - 1));
+        puedeAchicar := true;
+        while (suma > limite) and puedeAchicar do
+        begin
+            mayor := posicionDelMayor(anchos);
+            if obtenerDeListaEnteros(anchos, mayor) <= anchoMinimoColumna then
+                puedeAchicar := false
+            else
+            begin
+                modificarDeListaEnteros(anchos, mayor, obtenerDeListaEnteros(anchos, mayor) - 1);
+                suma := suma - 1;
+            end;
+        end;
+
+        if (suma < limite) and (suma > 0) then
+        begin
+            extra := limite - suma;
+            sobrante := extra;
+
+            iniciarRecorridoListaEnteros(anchos);
+            while hayActualListaEnteros(anchos) do
+            begin
+                incremento := (extra * obtenerActualListaEnteros(anchos)) div suma;
+                modificarActualListaEnteros(anchos, obtenerActualListaEnteros(anchos) + incremento);
+                sobrante := sobrante - incremento;
+                avanzarListaEnteros(anchos);
+            end;
+
+            while sobrante > 0 do
+            begin
+                iniciarRecorridoListaEnteros(anchos);
+                while hayActualListaEnteros(anchos) and (sobrante > 0) do
+                begin
+                    modificarActualListaEnteros(anchos, obtenerActualListaEnteros(anchos) + 1);
+                    sobrante := sobrante - 1;
+                    avanzarListaEnteros(anchos);
+                end;
+            end;
+        end;
+
+        totalFilas := dimensionListaFilas(tabla.filas);
+        filasPorPagina := LongInt(terminal.y) - 9;
+        if filasPorPagina < 1 then
+            filasPorPagina := 1;
+        totalPaginas := (totalFilas + filasPorPagina - 1) div filasPorPagina;
+        if totalPaginas < 1 then
+            totalPaginas := 1;
+
+        pagina := 0;
+        salir := false;
+        redibujar := true;
+        CursorOff;
+
+        repeat
+            if redibujar then
+            begin
+                ClrScr;
+                dibujarEscape(true);
+                dibujarEncabezadoDNIAyN(dni, AyN, 15);
 
                 TextColor(Blue);
                 dibujarCaja(ventana.topLeft, ventana.bottomRight);

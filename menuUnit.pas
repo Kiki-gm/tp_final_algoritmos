@@ -31,6 +31,8 @@ implementation
 
         seleccion := 1;
 
+        cursoroff;
+
         repeat
             ClrScr;
             seleccion := 1;

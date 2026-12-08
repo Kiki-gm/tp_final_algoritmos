@@ -3,12 +3,12 @@ unit gestionPolizasUnit;
 interface
     uses crt, interfazDeUsuarioUnit, arbolClientesUnit, arbolPolizasUnit, archivoClientesUnit, archivoPolizasUnit, clientesUnit, polizasUnit, tiposUnit, verificacionUnit;
 
-    procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas);
+    procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
 
 
 implementation
 
-    procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas);
+    procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
     var
         menuActual : registroMenu;
         dniStr, patenteStr : String;

@@ -1,12 +1,12 @@
 unit salirDelProgramaUnit;
 
 interface
-    uses crt, archivoClientesUnit, archivoPolizasUnit, interfazDeUsuarioUnit;
+    uses crt, archivoClientesUnit, archivoPolizasUnit, interfazDeUsuarioUnit, arbolClientesUnit, arbolPolizasUnit;
 
-    procedure salirDelPrograma(var clientesF : tArchivoClientes; var polizasF : tArchivoPolizas);
+    procedure salirDelPrograma(var clientesF : tArchivoClientes; var polizasF : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
 
 implementation
-    procedure salirDelPrograma(var clientesF : tArchivoClientes; var polizasF : tArchivoPolizas);
+    procedure salirDelPrograma(var clientesF : tArchivoClientes; var polizasF : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
     var
         temp : String[3];
         i,j : Byte;
@@ -15,6 +15,8 @@ implementation
         Close(clientesF);
         Close(polizasF);
         {$i+}
+        liberarArbolClientes(aClientes);
+        liberarArbolPolizas(aPolizas);
 
         ClrScr;
         for i := 1 to 3 do

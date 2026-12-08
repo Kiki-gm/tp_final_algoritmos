@@ -4,14 +4,14 @@ unit listadosUnit;
 interface
     uses crt, archivoPolizasUnit, archivoClientesUnit, clientesUnit, polizasUnit, arbolClientesUnit, arbolPolizasUnit, tiposUnit, tablasUnit, interfazDeUsuarioUnit, verificacionUnit;
 
-    procedure listados(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes; var arbolClientesAyN : tArbolClientes; var arbolPolizas : tArbolPolizas);
+    procedure listados(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
 
 
 implementation
 
-    procedure listados(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes; var arbolClientesAyN : tArbolClientes; var arbolPolizas : tArbolPolizas);
-       
-        procedure listadoClientesOrdAyN(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes);
+    procedure listados(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
+    
+        procedure listadoClientesOrdAyN(var archivoClientes : tArchivoClientes; var arbolClientes : tArbolClientes);
         const
             cantColumnas = 5;
         var
@@ -20,7 +20,7 @@ implementation
             cliente : datosCliente;
         begin
             i := 0;
-            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes); //No es acoplamiento ya que se necesitaria actualizar el arbol previamente a utilizarlo, y es ideal llamarlo en donde se lo va a utilizar que afuera de donde se lo vaya a utilizar.
+            cargarArbolClientesOrdAyN(arbolClientes, archivoClientes); //No es acoplamiento ya que se necesitaria actualizar el arbol previamente a utilizarlo, y es ideal llamarlo en donde se lo va a utilizar que afuera de donde se lo vaya a utilizar.
             inicializarTabla(regT, cantColumnas);
             cargarTitulo(regT, 0, 'Apellido y Nombre');
             cargarTitulo(regT, 1,'DNI');
@@ -28,24 +28,24 @@ implementation
             cargarTitulo(regT, 3,'Teléfono');
             cargarTitulo(regT, 4,'E-Mail');
 
-            iniciarRecorridoArbolClientes(arbolClientesDNI);
-            while hayActualArbolClientes(arbolClientesDNI) do
+            iniciarRecorridoArbolClientes(arbolClientes);
+            while hayActualArbolClientes(arbolClientes) do
             begin
-                cliente := obtenerClienteActualArbolClientes(arbolClientesDNI);
+                cliente := obtenerClienteActualArbolClientes(arbolClientes);
                 cargarEnCelda(regT, i, 0, cliente.apellidoYNombres);
                 cargarEnCelda(regT, i, 1, cliente.DNI);
                 cargarEnCelda(regT, i, 2, cliente.direccion);
                 cargarEnCelda(regT, i, 3, cliente.celular);
                 cargarEnCelda(regT, i, 4, cliente.email);
                 Inc(i);
-                avanzarArbolClientes(arbolClientesDNI);
+                avanzarArbolClientes(arbolClientes);
             end;
 
             mostrarTabla(regT);
             liberarTabla(regT);
         end;
 
-        procedure listadoPolizasCliente(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes; var arbolPolizasDNIPat : tArbolPolizas);
+        procedure listadoPolizasCliente(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
         const
             cantColumnas = 7;
         var
@@ -56,12 +56,10 @@ implementation
             poliza : datosPoliza;
             teclaPresionada : tecla;
             dni : tDNI;
-            AyN : tApellidoYNombres;
             i, seleccionActual : integer;
             tempString, tempString2, cobertura : String;
             year1, year2, month1, month2, day1, day2 : String[4];
             stop, encontrado : Boolean;
-            numR : Real;
         begin
             ClrScr;
             tempString := '';
@@ -88,9 +86,9 @@ implementation
             begin
                 tempString := completarCeros(tempString);
 
-                cargarArbolClientesOrdDNI(arbolClientesDNI, archivoDeClientes);
+                cargarArbolClientesOrdDNI(arbolClientes, archivoClientes);
                 
-                obtenerClienteDeArbolOrdDNI(arbolClientesDNI, tempstring, cliente, encontrado);
+                obtenerClienteDeArbolOrdDNI(arbolClientes, tempstring, cliente, encontrado);
 
                 if not encontrado then
                 begin
@@ -99,14 +97,12 @@ implementation
                     agregarOpcion(menuActual, 'Salir');
                     seleccionActual := 1;
                     menuHorizontal('El DNI ' + tempString  + ' no esta registrado', menuActual, seleccionActual, 30, 1, 0, 0);
-                    writeln('WeeWoo');
                 end
                 else
                 begin
-                    AyN := cliente.apellidoYNombres;
                     dni := cliente.DNI;
                     i := 0;
-                    cargarArbolPolizas(arbolPolizasDNIPat, archivoDePolizas);
+                    cargarArbolPolizas(arbolPolizas, archivoPolizas);
                     inicializarTabla(regT, cantColumnas);
                     cargarTitulo(regT, 0,'Número de Póliza');
                     cargarTitulo(regT, 1,'Cobertura');
@@ -116,10 +112,11 @@ implementation
                     cargarTitulo(regT, 5,'Suma asegurada');
                     cargarTitulo(regT, 6,'Valor de Cuota');
 
-                    iniciarRecorridoArbolPolizas(arbolPolizasDNIPat);
-                    while hayActualArbolPolizas(arbolPolizasDNIPat) do
+                    iniciarRecorridoArbolPolizas(arbolPolizas);
+                    poliza := obtenerPolizaActualArbolPolizas(arbolPolizas);
+                    while hayActualArbolPolizas(arbolPolizas) and (poliza.DNI <= dni) do
                     begin
-                        poliza := obtenerPolizaActualArbolPolizas(arbolPolizasDNIPat);
+                        poliza := obtenerPolizaActualArbolPolizas(arbolPolizas);
 
                         if dni = poliza.DNI then
                         begin
@@ -149,8 +146,7 @@ implementation
                             Inc(i);
                         end;
 
-                        avanzarArbolPolizas(arbolPolizasDNIPat);  
-
+                        avanzarArbolPolizas(arbolPolizas);  
                     end;
                     
                     //mostrarCabecera(AyN, DNI);  ---------------> Recordar hacer.
@@ -160,9 +156,74 @@ implementation
             end; 
         end;
 
+        procedure listadoPolizas(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
+        const
+            cantColumnas = 4;
+        var
+            regT : registroTabla;
+            i : integer;
+            cliente : datosCliente;
+        begin
+            i := 0;
+            cargarArbolClientesOrdAyN(arbolClientes, archivoClientes);
+            inicializarTabla(regT, cantColumnas);
+            cargarTitulo(regT, 0, 'N° Poliza');
+            cargarTitulo(regT, 1,'Cliente');
+            cargarTitulo(regT, 2,'Vehiculo');
+            cargarTitulo(regT, 3,'Cobertura');
 
+            iniciarRecorridoArbolClientes(arbolClientes);
+            while hayActualArbolClientes(arbolClientes) do
+            begin
+                cliente := obtenerClienteActualArbolClientes(arbolClientes);
+                cargarEnCelda(regT, i, 0, cliente.apellidoYNombres);
+                cargarEnCelda(regT, i, 1, cliente.DNI);
+                cargarEnCelda(regT, i, 2, cliente.direccion);
+                cargarEnCelda(regT, i, 3, cliente.celular);
+                cargarEnCelda(regT, i, 4, cliente.email);
+                Inc(i);
+                avanzarArbolClientes(arbolClientes);
+            end;
+
+            mostrarTabla(regT);
+            liberarTabla(regT);
+        end;
+
+        procedure consultaPorPatente(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
+        begin 
+        end;
+
+        procedure generarArchivo(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
+        begin
+        end;
+
+    var
+        menuListados : registroMenu;
+        seleccion : Integer;
     begin
-        listadoClientesOrdAyN(archivoDeClientes, archivoDePolizas, arbolClientesDNI, arbolPolizas);
+        inicializarMenu(menuListados);
+        agregarOpcion(menuListados, 'Listado de clientes');
+        agregarOpcion(menuListados, 'Listado polizas de un cliente');
+        agregarOpcion(menuListados, 'Listado de polizas');
+        agregarOpcion(menuListados, 'Consulta por patente');
+        agregarOpcion(menuListados, 'Generación de poliza');
+
+        seleccion := 1;
+
+        repeat
+            ClrScr;
+            seleccion := 1;
+            menuVertical('Menu listados', menuListados, seleccion, 0, 0);
+
+            case seleccion of 
+                1: listadoClientesOrdAyN(archivoClientes, arbolClientes);
+                2: listadoPolizasCliente(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                3: listadoPolizas(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                4: consultaPorPatente(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                5: generarArchivo(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+            end;
+
+        until seleccion = -1;
     end;
 
 end.

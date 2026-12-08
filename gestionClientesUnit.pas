@@ -2,7 +2,7 @@ unit gestionClientesUnit;
 
 interface
     uses crt, interfazDeUsuarioUnit, arbolClientesUnit, archivoClientesUnit, verificacionUnit, tiposUnit, clientesUnit; 
-    procedure gestionDeClientes(var f : tArchivoClientes; var arbolClientesDNI, arbolClientesAyN : tArbolClientes);
+    procedure gestionDeClientes(var f : tArchivoClientes; var aClientes : tArbolClientes);
 
 implementation
 
@@ -10,7 +10,7 @@ implementation
         minA = 1800;
         maxA = 2008;
 
-    procedure gestionDeClientes(var f : tArchivoClientes; var arbolClientesDNI, arbolClientesAyN : tArbolClientes);
+    procedure gestionDeClientes(var f : tArchivoClientes; var aClientes : tArbolClientes);
     var
         ventanaActual : infoVentana;
         menuActual : registroMenu;
@@ -35,7 +35,6 @@ implementation
                 completados   : tCompletados;
             end;
 
-        // validacion dejada vacia a proposito
         procedure campoValido(campo : Integer; cliente : datosCliente; var error : String; var validInput : Boolean);
         begin
             case campo of
@@ -433,10 +432,10 @@ implementation
                                 if confirmado then
                                     EscribirArchivoClientes(f, indiceRegistro, cliente);
                                     if form.seleccion = 1 then
-                                        if dimensionArbolClientes(arbolClientesAyN) > 0 then
+                                        if dimensionArbolClientes(aClientes) > 0 then
                                         begin
-                                            liberarArbolClientes(arbolClientesAyN);
-                                            cargarArbolClientesOrdAyN(arbolClientesAyN, f); 
+                                            liberarArbolClientes(aClientes);
+                                            cargarArbolClientesOrdAyN(aClientes, f); 
                                         end;  
                                 dibujarFila(cliente, form, form.seleccion);
                             end;
@@ -464,7 +463,7 @@ implementation
                                     cliente.estado := not cliente.estado;
                                     EscribirArchivoClientes(f, indiceRegistro, cliente);
                                     pos := busquedaBinariaDNI(f, cliente.DNI);
-                                    agregarAArbolClientesOrdDNI(arbolClientesDNI, cliente, pos);
+                                    agregarAArbolClientesOrdDNI(aClientes, cliente, pos);
                                 end;
 
                                 ClrScr;
@@ -603,4 +602,5 @@ implementation
             end;
         end;
     end;
+
 end.

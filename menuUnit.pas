@@ -15,14 +15,13 @@ implementation
         seleccion : Integer;
         archivoClientes : tArchivoClientes;
         archivoPolizas : tArchivoPolizas;
-        arbolCDNI, arbolCAyN : tArbolClientes;
-        arbolPDNIPat : tArbolPolizas;
+        arbolClientes : tArbolClientes;
+        arbolPolizas : tArbolPolizas;
     begin
         inicializarArchivoClientes(archivoClientes, 'clientes.dat');
         inicializarArchivoPolizas(archivoPolizas, 'polizas.dat');
-        inicializarArbolClientes(arbolCDNI);
-        inicializarArbolClientes(arbolCAyN);
-        inicializarArbolPolizas(arbolPDNIPat);
+        inicializarArbolClientes(arbolClientes);
+        inicializarArbolPolizas(arbolPolizas);
         
         inicializarMenu(menuPrincipal);
         agregarOpcion(menuPrincipal, 'Gestion de clientes');
@@ -38,17 +37,13 @@ implementation
             menuVertical('Menu principal', menuPrincipal, seleccion, 0, 0);
 
             case seleccion of 
-                -1: salirDelPrograma(archivoClientes, archivoPolizas);
-                1: gestionDeClientes(archivoClientes, arbolCDNI, arbolCAyN);
-                2: gestionDePolizas(archivoClientes, archivoPolizas);
-                3: listados(archivoClientes, archivoPolizas, arbolCDNI, arbolCAyN, arbolPDNIPat);
-                4: estadisticas(archivoClientes, archivoPolizas, arbolCDNI, arbolCAyN, arbolPDNIPat);
+                -1: salirDelPrograma(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                1: gestionDeClientes(archivoClientes, arbolClientes);
+                2: gestionDePolizas(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                3: listados(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                4: estadisticas(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
             end;
 
         until seleccion = -1;
-
-        liberarArbolClientes(arbolCDNI);
-        liberarArbolClientes(arbolCAyN);
-        liberarArbolPolizas(arbolPDNIPat);
     end;
 end.

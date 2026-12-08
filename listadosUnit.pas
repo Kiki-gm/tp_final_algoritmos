@@ -20,7 +20,7 @@ implementation
             cliente : datosCliente;
         begin
             i := 0;
-            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes);
+            cargarArbolClientesOrdAyN(arbolClientes, archivoClientes);
             inicializarTabla(regT, cantColumnas);
             cargarTitulo(regT, 0, 'Apellido y Nombre');
             cargarTitulo(regT, 1,'DNI');
@@ -56,6 +56,7 @@ implementation
             poliza : datosPoliza;
             teclaPresionada : tecla;
             dni : tDNI;
+            AyN : tApellidoYNombres;
             i, seleccionActual : integer;
             tempString, tempString2, cobertura : String;
             year1, year2, month1, month2, day1, day2 : String[4];
@@ -101,6 +102,7 @@ implementation
                 else
                 begin
                     dni := cliente.DNI;
+                    AyN := cliente.apellidoYNombres;
                     i := 0;
                     cargarArbolPolizas(arbolPolizas, archivoPolizas);
                     inicializarTabla(regT, cantColumnas);
@@ -148,8 +150,7 @@ implementation
 
                         avanzarArbolPolizas(arbolPolizas);  
                     end;
-                    
-                    //mostrarCabecera(AyN, DNI);  ---------------> Recordar hacer.
+                
                     mostrarTablaConEncabezado(regT, dni, AyN);
                     liberarTabla(regT);
                     readkey;

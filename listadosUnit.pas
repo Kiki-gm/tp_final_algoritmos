@@ -155,7 +155,6 @@ implementation
                     
                     mostrarTabla(regT);
                     liberarTabla(regT);
-                    readkey;
                 end;
             end; 
         end;

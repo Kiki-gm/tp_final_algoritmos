@@ -23,7 +23,7 @@ implementation
         inicializarArbolClientes(arbolCDNI);
         inicializarArbolClientes(arbolCAyN);
         inicializarArbolPolizas(arbolPDNIPat);
-
+        
         inicializarMenu(menuPrincipal);
         agregarOpcion(menuPrincipal, 'Gestion de clientes');
         agregarOpcion(menuPrincipal, 'Gestion de polizas');

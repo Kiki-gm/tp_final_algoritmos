@@ -20,7 +20,7 @@ implementation
             cliente : datosCliente;
         begin
             i := 0;
-            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes); //Probablemente acoplamiento. Considerar remover después.
+            cargarArbolClientesOrdAyN(arbolClientesDNI, archivoDeClientes); //No es acoplamiento ya que se necesitaria actualizar el arbol previamente a utilizarlo, y es ideal llamarlo en donde se lo va a utilizar que afuera de donde se lo vaya a utilizar.
             inicializarTabla(regT, cantColumnas);
             cargarTitulo(regT, 0, 'Apellido y Nombre');
             cargarTitulo(regT, 1,'DNI');
@@ -48,7 +48,6 @@ implementation
         procedure listadoPolizasCliente(var archivoDeClientes : tArchivoClientes; var archivoDePolizas : tArchivoPolizas; var arbolClientesDNI : tArbolClientes; var arbolPolizasDNIPat : tArbolPolizas);
         const
             cantColumnas = 7;
-
         var
             ventanaActual : infoVentana;
             menuActual : registroMenu;
@@ -63,11 +62,10 @@ implementation
             year1, year2, month1, month2, day1, day2 : String[4];
             stop, encontrado : Boolean;
             numR : Real;
-
         begin
             ClrScr;
             tempString := '';
-            fillchar(cliente, sizeof(cliente),#0);
+            inicializarCliente(cliente, '');
             stop := false;
             encontrado := false;
             dibujarEscape(false);
@@ -111,7 +109,7 @@ implementation
                     cargarArbolPolizas(arbolPolizasDNIPat, archivoDePolizas);
                     inicializarTabla(regT, cantColumnas);
                     cargarTitulo(regT, 0,'Número de Póliza');
-                    cargarTitulo(regT, 1, 'Cobertura');
+                    cargarTitulo(regT, 1,'Cobertura');
                     cargarTitulo(regT, 2,'Marca y Modelo');
                     cargarTitulo(regT, 3,'Año Vehículo');
                     cargarTitulo(regT, 4,'Vigencia');
@@ -126,49 +124,28 @@ implementation
                         if dni = poliza.DNI then
                         begin
                             Str(poliza.yearVehicle, year1);
-                            Str(poliza.cobertura, cobertura);
+                            cobertura := coberturaAString(poliza.cobertura);
 
                             cargarEnCelda(regT, i, 0, poliza.numPol);
                             cargarEnCelda(regT, i, 1, cobertura);
                             cargarEnCelda(regT, i, 2, aplicarMayus(poliza.marca) + ' ' + aplicarMayus(poliza.modelo));
                             cargarEnCelda(regT, i, 3, year1);
 
+                            day1 := numeroAStringAcotado(poliza.fecha.vigenciaDesde.D,2);
+                            month1 := numeroAStringAcotado(poliza.fecha.vigenciaDesde.M,2);
+                            year1 := numeroAStringAcotado(poliza.fecha.vigenciaDesde.A,2);
+                            day2 := numeroAStringAcotado(poliza.fecha.vigenciaHasta.D,2);
+                            month2 := numeroAStringAcotado(poliza.fecha.vigenciaHasta.M,2);
+                            year2 := numeroAStringAcotado(poliza.fecha.vigenciaHasta.A,2);
 
-                            if poliza.fecha.vigenciaDesde.M < 10 then
-                                month1 := numeroConCeros(ord(poliza.fecha.vigenciaDesde.M),2) 
-                            else
-                                Str(poliza.fecha.vigenciaDesde.M, month1);
+                            cargarEnCelda(regT, i, 4, day1 + '/' + month1 + '/' + year1 + ' - ' + day2 + '/' + month2 + '/' + year2);
 
-                            if poliza.fecha.vigenciaDesde.D < 10 then
-                                day1 := numeroConCeros(ord(poliza.fecha.vigenciaDesde.D),2)
-                            else
-                                Str(poliza.fecha.vigenciaDesde.D, day1);
-
-                            if poliza.fecha.vigenciaHasta.M < 10 then
-                                month2 := numeroConCeros(ord(poliza.fecha.vigenciaHasta.M),2)
-                            else 
-                                Str(poliza.fecha.vigenciaHasta.D, day2);
-
-                            if poliza.fecha.vigenciaHasta.D < 10 then
-                                day2 := numeroConCeros(ord(poliza.fecha.vigenciaHasta.D),2) 
-                            else 
-                                Str(poliza.fecha.vigenciaHasta.M, month2);
-
-                            Str(poliza.fecha.vigenciaDesde.A, year1);
-                            Str(poliza.fecha.vigenciaHasta.A, year2);
-
-                            cargarEnCelda(regT, i, 4, day1 + '/' + month1 + '/' + year1 + ' --- ' + day2 + '/' + month2 + '/' + year2);
-
-                            //Transformando el real en un String con dos decimales
-                            numR := round(poliza.sumaAsegurada * 100) / 100.0; 
-                            Str(numR:0:2, tempString2);
-
+                            tempString2 := realAStringRedondeado(poliza.sumaAsegurada,2);
                             cargarEnCelda(regT, i, 5, '$' + tempString2);
 
-                            numR := round(poliza.valorCuota * 100) / 100.0;
-                            Str(numR:0:2, tempString2);
-
+                            tempString2 := realAStringRedondeado(poliza.valorCuota,2);
                             cargarEnCelda(regT, i, 6, '$' + tempString2);
+                            
                             Inc(i);
                         end;
 
@@ -185,7 +162,7 @@ implementation
 
 
     begin
-        listadoPolizasCliente(archivoDeClientes, archivoDePolizas, arbolClientesDNI, arbolPolizas);
+        listadoClientesOrdAyN(archivoDeClientes, archivoDePolizas, arbolClientesDNI, arbolPolizas);
     end;
 
 end.

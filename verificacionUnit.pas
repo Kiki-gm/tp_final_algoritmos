@@ -10,13 +10,16 @@ interface
     function realToString(input : Real): String;
     function stringToInteger(input : String): Integer;
     function integerToString(input : Integer): String;
+    function realAStringRedondeado(input : Real; decimales : Word): String;
 
     function numeroConCeros(n, digitos : Integer) : String;
+    function numeroAStringAcotado(const input : Integer; longitud : Integer ) : String;
     function diasDelMes(m, a : Integer) : Integer;
 
     function completarCeros(dni : tDNI) : tDNI;
     function esDNI(dni : tDNI) : Boolean;
     function esPatente(patente : tPatente) : Boolean;
+    function coberturaAString(input : tipoCobertura): String;
 
     function suprimirEspacios(fullName: String): String;
 
@@ -125,6 +128,14 @@ implementation
         Str(input, integerToString);
     end;
 
+    function realAStringRedondeado(input : Real; decimales : Word): String;
+    var
+        temp : String;
+    begin
+        Str(input:0:decimales, temp);
+        realAStringRedondeado := temp;
+    end;
+
     function completarCeros(dni : tDNI) : tDNI;
     var
         s : tDNI;
@@ -135,6 +146,20 @@ implementation
             s := Concat('0', s);
         end;
         completarCeros := s;
+    end;
+
+    function coberturaAString(input : tipoCobertura): String;
+    var
+        temp : String;
+    begin
+        case input of
+            responsabilidadCivil: temp := 'RC';
+            incendioYRoboTotal: temp := 'IyRT';
+            incendioYRoboTotalYParcial: temp := 'IyRTyP';
+            terceroCompleto: temp := 'TC';
+            todoRiesgo: temp := 'TR';
+        end;
+        coberturaAString := temp;
     end;
 
     function esDNI(dni : tDNI) : Boolean;
@@ -180,6 +205,18 @@ implementation
             s := '0' + s;
         numeroConCeros := s;
     end;
+
+    function numeroAStringAcotado(const input : Integer; longitud : Integer ) : String;
+    var
+        temp : String;
+    begin
+        if Length(integerToString(input)) < longitud then
+            temp := numeroConCeros(input,longitud)
+        else
+            temp := integerToString(input);
+        numeroAStringAcotado := temp;
+    end;
+
 
     function obtenerTextoCobertura(cov : tipoCobertura) : String;
     begin

@@ -40,8 +40,6 @@ type
         posicion : Integer;
     end;
 
-    tAccionArbolCliente = procedure(const data : datosArbolCliente);
-
     punteroNodoCliente = ^nodoArbolCliente;
 
     nodoArbolCliente = record
@@ -70,7 +68,6 @@ function buscarPosicionClientePorDNI(const a : tArbolClientes; dni : tDNI) : Int
 procedure obtenerClienteDeArbolOrdDNI(const a : tArbolClientes; dni : tDNI; var cliente : datosCliente; var encontrado : Boolean);
 function dimensionArbolClientes(const a : tArbolClientes) : LongInt;
 function alturaArbolClientes(const a : tArbolClientes) : Integer;
-procedure recorrerArbolClientes(const a : tArbolClientes; accion : tAccionArbolCliente);
 procedure liberarArbolClientes(var a : tArbolClientes);
 procedure iniciarRecorridoArbolClientes(var a : tArbolClientes);
 function hayActualArbolClientes(const a : tArbolClientes) : Boolean;
@@ -209,16 +206,6 @@ implementation
         buscarNodoOrdDNI := n;
     end;
 
-    procedure recorrerNodo(n : punteroNodoCliente; accion : tAccionArbolCliente);
-    begin
-        if n <> Nil then
-        begin
-            recorrerNodo(n^.izq, accion);
-            accion(n^.data);
-            recorrerNodo(n^.der, accion);
-        end;
-    end;
-
     procedure liberarNodo(var n : punteroNodoCliente);
     begin
         if n <> Nil then
@@ -312,11 +299,6 @@ implementation
     function alturaArbolClientes(const a : tArbolClientes) : Integer;
     begin
         alturaArbolClientes := alturaNodo(a.raiz);
-    end;
-
-    procedure recorrerArbolClientes(const a : tArbolClientes; accion : tAccionArbolCliente);
-    begin
-        recorrerNodo(a.raiz, accion);
     end;
 
     procedure liberarArbolClientes(var a : tArbolClientes);

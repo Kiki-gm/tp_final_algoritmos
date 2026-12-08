@@ -22,6 +22,7 @@ implementation
             i := 0;
             cargarArbolClientesOrdAyN(arbolClientes, archivoClientes); //No es acoplamiento ya que se necesitaria actualizar el arbol previamente a utilizarlo, y es ideal llamarlo en donde se lo va a utilizar que afuera de donde se lo vaya a utilizar.
             inicializarTabla(regT, cantColumnas);
+            encabezadoTabla(regT, 'Listado de clientes');
             cargarTitulo(regT, 0, 'Apellido y Nombre');
             cargarTitulo(regT, 1,'DNI');
             cargarTitulo(regT, 2,'Dirección');
@@ -104,6 +105,7 @@ implementation
                     i := 0;
                     cargarArbolPolizas(arbolPolizas, archivoPolizas);
                     inicializarTabla(regT, cantColumnas);
+                    encabezadoTabla(regT, 'Listado de polizas de ' + tempString);
                     cargarTitulo(regT, 0,'Número de Póliza');
                     cargarTitulo(regT, 1,'Cobertura');
                     cargarTitulo(regT, 2,'Marca y Modelo');
@@ -149,7 +151,6 @@ implementation
                         avanzarArbolPolizas(arbolPolizas);  
                     end;
                     
-                    //mostrarCabecera(AyN, DNI);  ---------------> Recordar hacer.
                     mostrarTabla(regT);
                     liberarTabla(regT);
                 end;
@@ -167,13 +168,14 @@ implementation
             vehiculoA, cobertura : String;
         begin
             i := 0;
-            cargarAArbolPolizasOrdNP(arbolPolizas, archivoPolizas);
+            cargarAArbolPolizasOrdFV(arbolPolizas, archivoPolizas);
             cargarArbolClientesOrdDNI(arbolClientes, archivoClientes);
             inicializarTabla(regT, cantColumnas);
+            encabezadoTabla(regT, 'Listado de polizas');
             cargarTitulo(regT, 0, 'N° Poliza');
-            cargarTitulo(regT, 1,'Cliente');
-            cargarTitulo(regT, 2,'Vehiculo');
-            cargarTitulo(regT, 3,'Cobertura');
+            cargarTitulo(regT, 1, 'Cliente');
+            cargarTitulo(regT, 2, 'Vehiculo');
+            cargarTitulo(regT, 3, 'Cobertura');
 
             iniciarRecorridoArbolPolizas(arbolPolizas);
             while hayActualArbolPolizas(arbolPolizas) do

@@ -20,6 +20,7 @@ interface
     function esDNI(dni : tDNI) : Boolean;
     function esPatente(patente : tPatente) : Boolean;
     function coberturaAString(input : tipoCobertura): String;
+    function fechaEsMenor(fecha1 : tFecha; fecha2 : tFecha) : Boolean;
 
     function suprimirEspacios(fullName: String): String;
 
@@ -160,6 +161,16 @@ implementation
             todoRiesgo: temp := 'TR';
         end;
         coberturaAString := temp;
+    end;
+
+    function fechaEsMenor(fecha1 : tFecha; fecha2 : tFecha) : Boolean;
+    begin
+        if (fecha1.A < fecha2.A) or 
+           ((fecha1.A = fecha2.A) and (fecha1.M < fecha2.M)) or 
+           ((fecha1.A = fecha2.A) and (fecha1.M = fecha2.M) and (fecha1.D < fecha2.D)) then
+            fechaEsMenor := true
+        else
+            fechaEsMenor := false;
     end;
 
     function esDNI(dni : tDNI) : Boolean;
@@ -1072,9 +1083,7 @@ implementation
         tempM, tempA : Integer;
         dias : LongInt;
     begin
-        if (fecha1.A > fecha2.A) or 
-           ((fecha1.A = fecha2.A) and (fecha1.M > fecha2.M)) or 
-           ((fecha1.A = fecha2.A) and (fecha1.M = fecha2.M) and (fecha1.D > fecha2.D)) then
+        if fechaEsMenor(fecha2, fecha1) then
         begin
            temp := fecha2;
            fecha2 := fecha1;

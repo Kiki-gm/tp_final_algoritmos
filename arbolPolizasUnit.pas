@@ -22,6 +22,9 @@ interface
 
 uses tiposUnit, polizasUnit, archivoPolizasUnit;
 
+const
+    maxPilaArbolPolizas = 64;
+
 type
     datosArbolPoliza = record
         poliza : datosPoliza;
@@ -42,6 +45,8 @@ type
     tArbolPolizas = record
         raiz : punteroNodoPoliza;
         size : LongInt;
+        pila : array[1..maxPilaArbolPolizas] of punteroNodoPoliza;
+        tope : Integer;
     end;
 
 procedure inicializarArbolPolizas(var a : tArbolPolizas);
@@ -55,6 +60,11 @@ function alturaArbolPolizas(const a : tArbolPolizas) : Integer;
 procedure recorrerArbolPolizas(const a : tArbolPolizas; accion : tAccionArbolPoliza);
 procedure liberarArbolPolizas(var a : tArbolPolizas);
 
+procedure iniciarRecorridoArbolPolizas(var a : tArbolPolizas);
+function hayActualArbolPolizas(const a : tArbolPolizas) : Boolean;
+function obtenerPolizaActualArbolPolizas(const a : tArbolPolizas) : datosPoliza;
+function obtenerPosicionActualArbolPolizas(const a : tArbolPolizas) : Integer;
+procedure avanzarArbolPolizas(var a : tArbolPolizas);
 
 implementation
 
@@ -225,6 +235,7 @@ implementation
     begin
         a.raiz := Nil;
         a.size := 0;
+        a.tope := 0;
     end;
 
     procedure agregarAArbolPolizas(var a : tArbolPolizas; p : datosPoliza; pos : Integer);
@@ -304,6 +315,66 @@ implementation
     begin
         liberarNodo(a.raiz);
         a.size := 0;
+        a.tope := 0;
+    end;
+
+    procedure iniciarRecorridoArbolPolizas(var a : tArbolPolizas);
+    var
+        n : punteroNodoPoliza;
+    begin
+        a.tope := 0;
+        n := a.raiz;
+
+        while n <> Nil do
+        begin
+            Inc(a.tope);
+            a.pila[a.tope] := n;
+            n := n^.izq;
+        end;
+    end;
+
+    function hayActualArbolPolizas(const a : tArbolPolizas) : Boolean;
+    begin
+        hayActualArbolPolizas := a.tope > 0;
+    end;
+
+    function obtenerPolizaActualArbolPolizas(const a : tArbolPolizas) : datosPoliza;
+    var
+        vacio : datosPoliza;
+    begin
+        if a.tope > 0 then
+            obtenerPolizaActualArbolPolizas := a.pila[a.tope]^.data.poliza
+        else
+        begin
+            inicializarPoliza(vacio);
+            obtenerPolizaActualArbolPolizas := vacio;
+        end;
+    end;
+
+    function obtenerPosicionActualArbolPolizas(const a : tArbolPolizas) : Integer;
+    begin
+        if a.tope > 0 then
+            obtenerPosicionActualArbolPolizas := a.pila[a.tope]^.data.posicion
+        else
+            obtenerPosicionActualArbolPolizas := -1;
+    end;
+
+    procedure avanzarArbolPolizas(var a : tArbolPolizas);
+    var
+        n : punteroNodoPoliza;
+    begin
+        if a.tope > 0 then
+        begin
+            n := a.pila[a.tope]^.der;
+            Dec(a.tope);
+
+            while n <> Nil do
+            begin
+                Inc(a.tope);
+                a.pila[a.tope] := n;
+                n := n^.izq;
+            end;
+        end;
     end;
 
 end.

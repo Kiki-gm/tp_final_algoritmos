@@ -15,7 +15,7 @@ type
     end;
 
 {Se añaden acá por ahora, para evitar un choque de dependencias entre tiposUnit,clientesUnit y verificationUnit}
-function aplicarMayus(nombre : tApellidoYNombres):tApellidoYNombres; 
+function aplicarMayus(nombre : String):String; 
 function DispParaAlta(var cliente : datosCliente):Boolean;
 
 implementation
@@ -34,10 +34,10 @@ end;
 
 {Aplica mayusculas a la primer letra, y a cualquier subcadena de dos o más caractéres, 
 precedida por un espacio blanco. Esto le permite funcionar con nombres como "Lin Wu", "D'artagnan", o "Jean-Pierre"}
-function aplicarMayus(nombre : tApellidoYNombres):tApellidoYNombres;
+function aplicarMayus(nombre : String):String;
     var
     i : Cardinal;
-    temp : tApellidoYNombres;
+    temp : String;
     begin
         temp := nombre;
 

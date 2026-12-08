@@ -170,7 +170,7 @@ implementation
             end;
         end;
     end;
-
+    
     function numeroConCeros(n, digitos : Integer) : String;
     var
         s : String;

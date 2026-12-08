@@ -19,7 +19,7 @@ type
     tEstado = Boolean;
     tMarca = String[20];
     tModelo = String[40];
-
+    tNumeroPoliza = String[32];
 
 implementation
 

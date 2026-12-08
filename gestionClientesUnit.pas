@@ -2,7 +2,7 @@ unit gestionClientesUnit;
 
 interface
     uses crt, interfazDeUsuarioUnit, arbolClientesUnit, archivoClientesUnit, verificacionUnit, tiposUnit, clientesUnit; 
-    procedure gestionDeClientes(var f : tArchivoClientes; var arbolClientesDNI, arbolClientesAyN : tArbolClientes);
+    procedure gestionDeClientes(var f : tArchivoClientes; var aClientes : tArbolClientes);
 
 implementation
 
@@ -10,13 +10,13 @@ implementation
         minA = 1800;
         maxA = 2008;
 
-    procedure gestionDeClientes(var f : tArchivoClientes; var arbolClientesDNI, arbolClientesAyN : tArbolClientes);
+    procedure gestionDeClientes(var f : tArchivoClientes; var aClientes : tArbolClientes);
     var
         ventanaActual : infoVentana;
         menuActual : registroMenu;
         tempString : String;
         teclaPresionada : tecla;
-        seleccionActual, indiceBusquedaBinaria : Integer;
+        seleccionActual, indiceCliente : Integer;
         cliente : datosCliente;
         registrado, stop : Boolean;
 
@@ -35,7 +35,6 @@ implementation
                 completados   : tCompletados;
             end;
 
-        // validacion dejada vacia a proposito
         procedure campoValido(campo : Integer; cliente : datosCliente; var error : String; var validInput : Boolean);
         begin
             case campo of
@@ -405,13 +404,19 @@ implementation
                 cliente := copia;
         end;
 
+        procedure guardarCliente(var f : tArchivoClientes; indiceRegistro : Integer; cliente : datosCliente);
+        begin
+            escribirArchivoClientes(f, indiceRegistro, cliente);
+            modificarClienteEnArbolOrdDNI(aClientes, cliente);
+        end;
+
         procedure menuModificacionCliente(var f : tArchivoClientes; indiceRegistro : Integer; var cliente : datosCliente);
         var
             form : registroFormulario;
             k : tecla;
             salir, confirmado : Boolean;
             menuConfirmacion : registroMenu;
-            seleccionConfirmacion, pos : Integer;
+            seleccionConfirmacion : Integer;
         begin
             inicializarFormulario(form, modoEditar);
             salir := false;
@@ -431,20 +436,14 @@ implementation
                             begin
                                 editarCampoTexto(cliente, form, confirmado);
                                 if confirmado then
-                                    EscribirArchivoClientes(f, indiceRegistro, cliente);
-                                    if form.seleccion = 1 then
-                                        if dimensionArbolClientes(arbolClientesAyN) > 0 then
-                                        begin
-                                            liberarArbolClientes(arbolClientesAyN);
-                                            cargarArbolClientesOrdAyN(arbolClientesAyN, f); 
-                                        end;  
+                                    guardarCliente(f, indiceRegistro, cliente);
                                 dibujarFila(cliente, form, form.seleccion);
                             end;
                             3:
                             begin
                                 editarFecha(cliente, form, confirmado);
                                 if confirmado then
-                                    EscribirArchivoClientes(f, indiceRegistro, cliente);
+                                    guardarCliente(f, indiceRegistro, cliente);
                                 dibujarFila(cliente, form, 3);
                             end;
                             7:
@@ -462,9 +461,7 @@ implementation
                                 if seleccionConfirmacion = 1 then
                                 begin
                                     cliente.estado := not cliente.estado;
-                                    EscribirArchivoClientes(f, indiceRegistro, cliente);
-                                    pos := busquedaBinariaDNI(f, cliente.DNI);
-                                    agregarAArbolClientesOrdDNI(arbolClientesDNI, cliente, pos);
+                                    guardarCliente(f, indiceRegistro, cliente);
                                 end;
 
                                 ClrScr;
@@ -548,6 +545,7 @@ implementation
                                 if todosCompletados(form) then
                                 begin
                                     agregarCliente(f, cliente);
+                                    cargarArbolClientesOrdDNI(aClientes, f);
                                     registrado := true;
                                     salir := true;
                                 end;
@@ -582,9 +580,10 @@ implementation
         begin
             tempString := completarCeros(tempString);
 
-            indiceBusquedaBinaria := busquedaBinariaDNI(f, tempString);
+            asegurarArbolClientesOrdDNI(aClientes, f);
+            indiceCliente := buscarPosicionClientePorDNI(aClientes, tempString);
 
-            if indiceBusquedaBinaria = -1 then
+            if indiceCliente = -1 then
             begin
                 ClrScr;
                 inicializarMenu(menuActual);
@@ -598,9 +597,10 @@ implementation
             end
             else
             begin
-                cliente := buscarDatosCliente(f, indiceBusquedaBinaria);
-                menuVisualizacionCliente(f, indiceBusquedaBinaria, cliente);
+                cliente := buscarDatosCliente(f, indiceCliente);
+                menuVisualizacionCliente(f, indiceCliente, cliente);
             end;
         end;
     end;
+
 end.

@@ -42,7 +42,10 @@ type
         altura : Integer;
     end;
 
+    tOrdenArbolPolizas = (sinOrden, ordenDNIyPat, ordenNP);
+
     tArbolPolizas = record
+        orden : tOrdenArbolPolizas;
         raiz : punteroNodoPoliza;
         size : LongInt;
         pila : array[1..maxPilaArbolPolizas] of punteroNodoPoliza;
@@ -66,6 +69,14 @@ function hayActualArbolPolizas(const a : tArbolPolizas) : Boolean;
 function obtenerPolizaActualArbolPolizas(const a : tArbolPolizas) : datosPoliza;
 function obtenerPosicionActualArbolPolizas(const a : tArbolPolizas) : Integer;
 procedure avanzarArbolPolizas(var a : tArbolPolizas);
+
+//Subprogramas para Arbol ordenado por Apellido y Nombre del punto 1 de la sección listados
+procedure agregarAArbolPolizasOrdNP(var aPolizas : tArbolPolizas; poliza : datosPoliza; pos : Integer);
+procedure cargarAArbolPolizasOrdNP(var aPolizas : tArbolPolizas; var arch : tArchivoPolizas);
+procedure modificarAArbolPolizasOrdNP(var aPolizas : tArbolPolizas; poliza : datosPoliza);
+function buscarPosicionArbolPolizasOrdNP(const aPolizas : tArbolPolizas; numero : tNumeroPoliza) : Integer;
+procedure obtenerPolizaArbolPolizasOrdNP(const aPolizas : tArbolPolizas; numero : tNumeroPoliza; var poliza : datosPoliza; var encontrado : Boolean);
+
 
 implementation
 
@@ -237,6 +248,7 @@ implementation
         a.raiz := Nil;
         a.size := 0;
         a.tope := 0;
+        a.orden := sinOrden;
     end;
 
     procedure agregarAArbolPolizas(var a : tArbolPolizas; p : datosPoliza; pos : Integer);
@@ -265,11 +277,13 @@ implementation
             leerArchivoPolizas(arch, i, poliza);
             agregarAArbolPolizas(a, poliza, i);
         end;
+
+        a.orden := ordenDNIyPat;
     end;
 
     procedure asegurarArbolPolizas(var a : tArbolPolizas; var arch : tArchivoPolizas);
     begin
-        if a.size <> FileSize(arch) then
+        if (a.orden <> ordenDNIyPat) and (a.size <> FileSize(arch)) then
             cargarArbolPolizas(a, arch);
     end;
 
@@ -382,6 +396,114 @@ implementation
                 n := n^.izq;
             end;
         end;
+    end;
+
+    procedure insertarNodoOrdNP(var raiz : punteroNodoPoliza; const dato : datosArbolPoliza; var insertado : Boolean);
+    var
+        nuevo : punteroNodoPoliza;
+    begin
+        if raiz = Nil then
+        begin
+            New(nuevo);
+            nuevo^.data := dato;
+            nuevo^.izq := Nil;
+            nuevo^.der := Nil;
+            nuevo^.altura := 1;
+            raiz := nuevo;
+            insertado := true;
+        end
+        else
+        begin
+            if dato.poliza.numPol < raiz^.data.poliza.numPol then
+                insertarNodoOrdNP(raiz^.izq, dato, insertado)
+            else if dato.poliza.numPol > raiz^.data.poliza.numPol then
+                insertarNodoOrdNP(raiz^.der, dato, insertado)
+            else
+                insertado := false;
+
+            balancear(raiz);
+        end;
+    end;
+
+    function buscarNodoOrdNP(raiz : punteroNodoPoliza; numeroDePoliza : tNumeroPoliza) : punteroNodoPoliza;
+    var
+        n : punteroNodoPoliza;
+        encontrado : Boolean;
+    begin
+        n := raiz;
+        encontrado := false;
+
+        while (n <> Nil) and (not encontrado) do
+        begin
+            if numeroDePoliza = n^.data.poliza.numPol then
+                encontrado := true
+            else if numeroDePoliza < n^.data.poliza.numPol then
+                n := n^.izq
+            else
+                n := n^.der;
+        end;
+
+        buscarNodoOrdNP := n;
+    end;
+
+    procedure agregarAArbolPolizasOrdNP(var aPolizas : tArbolPolizas; poliza : datosPoliza; pos : Integer);
+    var
+        dato : datosArbolPoliza;
+        insertado : Boolean;
+    begin
+        dato.poliza := poliza;
+        dato.posicion := pos;
+        insertado := false;
+
+        insertarNodoOrdNP(aPolizas.raiz, dato, insertado);
+        if insertado then
+            Inc(aPolizas.size);
+    end;
+
+    procedure cargarAArbolPolizasOrdNP(var aPolizas : tArbolPolizas; var arch : tArchivoPolizas);
+    var
+        i : Integer;
+        poliza : datosPoliza;
+    begin
+        liberarArbolPolizas(aPolizas);
+
+        for i := 0 to ultimaLineaArchivoPolizas(arch) do
+        begin
+            leerArchivoPolizas(arch, i, poliza);
+            agregarAArbolPolizasOrdNP(aPolizas, poliza, i);
+        end;
+
+        aPolizas.orden := ordenNP;
+    end;
+    
+    procedure modificarAArbolPolizasOrdNP(var aPolizas : tArbolPolizas; poliza : datosPoliza);
+    var
+        n : punteroNodoPoliza;
+    begin
+        n := buscarNodoOrdNP(aPolizas.raiz, poliza.numPol);
+        if n <> Nil then
+            n^.data.poliza := poliza;
+    end;
+
+    function buscarPosicionArbolPolizasOrdNP(const aPolizas : tArbolPolizas; numero : tNumeroPoliza) : Integer;
+    var
+        n : punteroNodoPoliza;
+    begin
+        n := buscarNodoOrdNP(aPolizas.raiz, numero);
+        if n = Nil then
+            buscarPosicionArbolPolizasOrdNP := -1
+        else
+            buscarPosicionArbolPolizasOrdNP := n^.data.posicion;
+    end;
+
+    procedure obtenerPolizaArbolPolizasOrdNP(const aPolizas : tArbolPolizas; numero : tNumeroPoliza; var poliza : datosPoliza; var encontrado : Boolean);
+    var
+        n : punteroNodoPoliza;
+    begin
+        n := buscarNodoOrdNP(aPolizas.raiz, numero);
+        encontrado := n <> Nil;
+        if encontrado then
+            poliza := n^.data.poliza;
     end;
 
 end.

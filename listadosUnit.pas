@@ -162,27 +162,36 @@ implementation
         var
             regT : registroTabla;
             i : integer;
+            poliza : datosPoliza;
             cliente : datosCliente;
+            vehiculoA, cobertura : String;
         begin
             i := 0;
-            cargarArbolClientesOrdAyN(arbolClientes, archivoClientes);
+            cargarAArbolPolizasOrdNP(arbolPolizas, archivoPolizas);
+            cargarArbolClientesOrdDNI(arbolClientes, archivoClientes);
             inicializarTabla(regT, cantColumnas);
             cargarTitulo(regT, 0, 'N° Poliza');
             cargarTitulo(regT, 1,'Cliente');
             cargarTitulo(regT, 2,'Vehiculo');
             cargarTitulo(regT, 3,'Cobertura');
 
-            iniciarRecorridoArbolClientes(arbolClientes);
-            while hayActualArbolClientes(arbolClientes) do
+            iniciarRecorridoArbolPolizas(arbolPolizas);
+            while hayActualArbolPolizas(arbolPolizas) do
             begin
-                cliente := obtenerClienteActualArbolClientes(arbolClientes);
-                cargarEnCelda(regT, i, 0, cliente.apellidoYNombres);
-                cargarEnCelda(regT, i, 1, cliente.DNI);
-                cargarEnCelda(regT, i, 2, cliente.direccion);
-                cargarEnCelda(regT, i, 3, cliente.celular);
-                cargarEnCelda(regT, i, 4, cliente.email);
+                poliza := obtenerPolizaActualArbolPolizas(arbolPolizas);
+                leerArchivoClientes(archivoClientes, buscarPosicionClientePorDNI(arbolClientes, poliza.DNI), cliente);
+
+                cargarEnCelda(regT, i, 0, poliza.numPol);
+                cargarEnCelda(regT, i, 1, poliza.DNI + ': ' + cliente.apellidoYNombres);
+
+                vehiculoA := numeroAStringAcotado(poliza.yearVehicle, 4);
+                cargarEnCelda(regT, i, 2, poliza.marca + ' ' + poliza.modelo + ' ' + vehiculoA);
+                
+                cobertura := coberturaAString(poliza.cobertura);
+                cargarEnCelda(regT, i, 3, cobertura);
+                
                 Inc(i);
-                avanzarArbolClientes(arbolClientes);
+                avanzarArbolPolizas(arbolPolizas);
             end;
 
             mostrarTabla(regT);

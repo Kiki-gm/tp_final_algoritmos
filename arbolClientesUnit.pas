@@ -386,8 +386,6 @@ implementation
         end;
     end;
 
-    
-    
     procedure insertarNodoOrdAyN(var raiz : punteroNodoCliente; const dato : datosArbolCliente; var insertado : Boolean);
     var
         nuevo : punteroNodoCliente;

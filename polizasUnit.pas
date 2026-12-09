@@ -5,16 +5,16 @@ interface
 
     type
         datosPoliza = record
-            numPol : String[32]; //
-            DNI : tDNI; // 
+            numPol : tNumeroPoliza;
+            DNI : tDNI;
             fecha : record
                 carga : tFecha;
                 vigenciaDesde : tFecha;
                 vigenciaHasta : tFecha;
             end;
-            marca : tMarca; //
-            modelo : tModelo; //
-            yearVehicle : Word;  //
+            marca : tMarca;
+            modelo : tModelo;
+            yearVehicle : Word;
             patente : tPatente; 
             sumaAsegurada : Real;
             cobertura : tipoCobertura;
@@ -27,6 +27,8 @@ interface
 implementation
     procedure inicializarPoliza(var poliza : datosPoliza);
     begin
+        poliza.marca := '';
+        poliza.modelo := '';
         poliza.yearVehicle := 2000;
         poliza.estado := true;
         poliza.fecha.carga.D := 1; 

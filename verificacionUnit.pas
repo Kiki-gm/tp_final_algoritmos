@@ -10,8 +10,10 @@ interface
     function realToString(input : Real): String;
     function stringToInteger(input : String): Integer;
     function integerToString(input : Integer): String;
+    function realAStringRedondeado(input : Real; decimales : Word): String;
 
     function numeroConCeros(n, digitos : Integer) : String;
+    function numeroAStringAcotado(const input : Integer; longitud : Integer ) : String;
     function diasDelMes(m, a : Integer) : Integer;
     function fechaAStr(f : tFecha) : String;
     function fechaActual : tFecha;
@@ -20,8 +22,12 @@ interface
     function ajustarAnchoString(s : String; ancho : Integer) : String;
 
     function completarCeros(dni : tDNI) : tDNI;
+    function completarNumPol(numPol : tNumeroPoliza) : tNumeroPoliza;
     function esDNI(dni : tDNI) : Boolean;
     function esPatente(patente : tPatente) : Boolean;
+    function coberturaAString(input : tipoCobertura): String;
+    function estadoAString(input : Boolean): String;
+    function fechaEsMenor(fecha1 : tFecha; fecha2 : tFecha) : Boolean;
 
     function suprimirEspacios(fullName: String): String;
 
@@ -130,6 +136,14 @@ implementation
         Str(input, integerToString);
     end;
 
+    function realAStringRedondeado(input : Real; decimales : Word): String;
+    var
+        temp : String;
+    begin
+        Str(input:0:decimales, temp);
+        realAStringRedondeado := temp;
+    end;
+
     function completarCeros(dni : tDNI) : tDNI;
     var
         s : tDNI;
@@ -197,6 +211,50 @@ implementation
         end;
         ajustarAnchoString := res;
     end;
+        
+    function completarNumPol(numPol : tNumeroPoliza) : tNumeroPoliza;
+    var
+        s : tNumeroPoliza;
+    begin
+        s := numPol;
+        while Length(s) < 32 do
+        begin
+            s := Concat('0', s);
+        end;
+        completarNumPol := s;
+    end;
+
+    function coberturaAString(input : tipoCobertura): String;
+    var
+        temp : String;
+    begin
+        case input of
+            responsabilidadCivil: temp := 'RC';
+            incendioYRoboTotal: temp := 'IyRT';
+            incendioYRoboTotalYParcial: temp := 'IyRTyP';
+            terceroCompleto: temp := 'TC';
+            todoRiesgo: temp := 'TR';
+        end;
+        coberturaAString := temp;
+    end;
+
+    function estadoAString(input : Boolean): String;
+    begin
+        if input then
+            estadoAString := 'Vigente'
+        else
+            estadoAString := 'No vigente';
+    end;
+
+    function fechaEsMenor(fecha1 : tFecha; fecha2 : tFecha) : Boolean;
+    begin
+        if (fecha1.A < fecha2.A) or 
+           ((fecha1.A = fecha2.A) and (fecha1.M < fecha2.M)) or 
+           ((fecha1.A = fecha2.A) and (fecha1.M = fecha2.M) and (fecha1.D < fecha2.D)) then
+            fechaEsMenor := true
+        else
+            fechaEsMenor := false;
+    end;
 
     function esDNI(dni : tDNI) : Boolean;
     begin
@@ -231,7 +289,7 @@ implementation
             end;
         end;
     end;
-
+    
     function numeroConCeros(n, digitos : Integer) : String;
     var
         s : String;
@@ -241,6 +299,18 @@ implementation
             s := '0' + s;
         numeroConCeros := s;
     end;
+
+    function numeroAStringAcotado(const input : Integer; longitud : Integer ) : String;
+    var
+        temp : String;
+    begin
+        if Length(integerToString(input)) < longitud then
+            temp := numeroConCeros(input,longitud)
+        else
+            temp := integerToString(input);
+        numeroAStringAcotado := temp;
+    end;
+
 
     function obtenerTextoCobertura(cov : tipoCobertura) : String;
     begin
@@ -437,7 +507,7 @@ implementation
     procedure verificarCel(phoneNum : tCelular; var valid : boolean; var error : String);
     begin
         valid := True;
-        if (Length(phoneNum) > 8) or (Length(phoneNum) < 21) then
+        if (Length(phoneNum) < 8) or (Length(phoneNum) > 21) then
         begin
             valid := False; //Incluendo prefijos y no sé qué no sé cuánto, este debería ser el largo máximo en el mundo.
             error := 'Numero ingresado no valido';
@@ -1096,9 +1166,7 @@ implementation
         tempM, tempA : Integer;
         dias : LongInt;
     begin
-        if (fecha1.A > fecha2.A) or 
-           ((fecha1.A = fecha2.A) and (fecha1.M > fecha2.M)) or 
-           ((fecha1.A = fecha2.A) and (fecha1.M = fecha2.M) and (fecha1.D > fecha2.D)) then
+        if fechaEsMenor(fecha2, fecha1) then
         begin
            temp := fecha2;
            fecha2 := fecha1;

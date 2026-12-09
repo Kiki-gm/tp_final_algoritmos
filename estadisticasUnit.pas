@@ -1,14 +1,11 @@
 unit estadisticasUnit;
 
 interface
+    uses archivoClientesUnit, crt, listaEstadisticasUnit, archivoPolizasUnit, arbolClientesUnit, arbolPolizasUnit, tiposUnit, clientesUnit, polizasUnit, verificacionUnit, interfazDeUsuarioUnit;
 
-uses archivoClientesUnit, archivoPolizasUnit;
-
-    procedure estadisticas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas);
+    procedure estadisticas(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
 
 implementation
-
-    uses crt, tiposUnit, listaEstadisticasUnit, clientesUnit, polizasUnit, verificacionUnit, interfazDeUsuarioUnit;
 
     procedure acumularEnListaEstadisticas(var l : tListaEst; clave : LongInt; etiqueta : String;
                             deltaCant : LongInt; deltaMonto : Real);
@@ -411,7 +408,7 @@ implementation
         liberarListaEstadisticas(l);
     end;
 
-    procedure estadisticas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas);
+    procedure estadisticas(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
     var
         menu : registroMenu;
         seleccion : Integer;
@@ -427,10 +424,10 @@ implementation
             ClrScr;
             menuVertical('Menu Estadisticas', menu, seleccion, 0, 0);
             case seleccion of
-                1: estadisticaCoberturas(fPolizas);
-                2: estadisticaAnios(fPolizas);
-                3: estadisticaEdades(fClientes);
-                4: estadisticaRecaudacion(fPolizas);
+                1: estadisticaCoberturas(archivoPolizas);
+                2: estadisticaAnios(archivoPolizas);
+                3: estadisticaEdades(archivoClientes);
+                4: estadisticaRecaudacion(archivoPolizas);
             end;
         until seleccion = -1;
         ClrScr;

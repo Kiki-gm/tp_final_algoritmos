@@ -6,3 +6,5 @@ test2.pas
 *.ppu
 *.o
 *.exe
+.vscode/settings.json
+output/*

@@ -15,6 +15,7 @@ interface
     procedure agregarPoliza(var f : tArchivoPolizas; data :datosPoliza);
     function buscarIndicePoliza(var f : tArchivoPolizas; dni : tDNI; patente : tPatente) : Integer;
     function generarNumeroDePoliza(var arch : tArchivoPolizas; num : cardinal) : String;
+    procedure verificarExistenciaNumPol(var arch : tArchivoPolizas; var num : tNumeroPoliza; var found : boolean);
 
 
 implementation
@@ -84,4 +85,20 @@ implementation
         Seek(f,FileSize(f));
         Write(f,data);
     end;
+
+    procedure verificarExistenciaNumPol(var arch : tArchivoPolizas; var num : tNumeroPoliza; var found : boolean);
+    var
+        tempNum : datosPoliza;
+    begin
+        found := False;
+
+        if (FileSize(arch) - 1) < stringToInteger(num) then
+            found := False
+        else if (FileSize(arch) - 1) >= stringToInteger(num) then
+            seek(arch, stringToInteger(num));
+            read(arch, tempNum);
+
+            if num = tempNum.numPol then //Necesariamente debería cumplirse, pero prefiero tener el condicional por estética :3
+                found := True;
+        end;
 end.

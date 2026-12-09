@@ -27,17 +27,19 @@ unit tablasUnit;
         liberarTabla(tabla);
 
     Fila y columna empiezan en 0. Las filas se crean solas al cargar una celda.
+    Opcional: encabezadoTabla(tabla, 'Encabezado');
 }
 
 interface
 
-uses crt, interfazDeUsuarioUnit, listaTextoUnit, listaFilasUnit, listaEnterosUnit;
+uses crt, interfazDeUsuarioUnit, listaTextoUnit, listaFilasUnit, listaEnterosUnit, tiposUnit;
 
 type
     registroTabla = record
         columnas : LongInt;
         titulos : listaTexto;
         filas : listaFilas;
+        encabezado : String;
     end;
 
 procedure inicializarTabla(var tabla : registroTabla; cantidadColumnas : LongInt);
@@ -49,6 +51,7 @@ function cantidadFilas(const tabla : registroTabla) : LongInt;
 function cantidadColumnas(const tabla : registroTabla) : LongInt;
 function obtenerCelda(const tabla : registroTabla; fila : LongInt; columna : LongInt) : String;
 procedure mostrarTabla(var tabla : registroTabla);
+procedure encabezadoTabla(var tabla : registroTabla; const encabezado : String);
 
 
 implementation
@@ -112,6 +115,7 @@ const
         if cantidadColumnas < 1 then
             cantidadColumnas := 1;
 
+        tabla.encabezado := '';
         tabla.columnas := cantidadColumnas;
         inicializarListaTexto(tabla.titulos);
         inicializarListaFilas(tabla.filas);
@@ -149,6 +153,7 @@ const
         liberarListaTexto(tabla.titulos);
         liberarListaFilas(tabla.filas);
         tabla.columnas := 0;
+        tabla.encabezado := '';
     end;
 
     function cantidadFilas(const tabla : registroTabla) : LongInt;
@@ -358,7 +363,8 @@ const
             if redibujar then
             begin
                 ClrScr;
-                dibujarEscape(true);
+                dibujarEscape(false);
+                encabezadoTabla(tabla, tabla.encabezado);
 
                 TextColor(Blue);
                 dibujarCaja(ventana.topLeft, ventana.bottomRight);
@@ -398,6 +404,37 @@ const
         liberarListaEnteros(anchos);
         CursorOn;
         ClrScr;
+    end;
+
+    procedure encabezadoTabla(var tabla : registroTabla; const encabezado : String);
+    var
+        terminal : Vector2;
+        ventanaEncabezado : infoVentana;
+        posX : LongInt;
+        textoMostrar : String;
+    begin
+        tabla.encabezado := encabezado;
+
+        if Length(encabezado) > 0 then
+        begin
+            terminal := dimensionesDeTerminal;
+
+            if Length(encabezado) > LongInt(terminal.x) - 2 then
+                textoMostrar := Copy(encabezado, 1, LongInt(terminal.x) - 2)
+            else
+                textoMostrar := encabezado;
+
+            posX := (LongInt(terminal.x) - Length(textoMostrar)) div 2;
+            if posX < 1 then
+                posX := 1;
+
+            ventanaEncabezado.cursor.x := posX;
+            ventanaEncabezado.cursor.y := inicioY - 1;
+
+            escribirSeguido(ventanaEncabezado, textoMostrar, LightBlue);
+            TextColor(White);  
+        end;
+
     end;
 
 end.

@@ -44,11 +44,17 @@ function aplicarMayus(nombre : String):String;
         if (ord(nombre[1]) >= 97) and (ord(nombre[1]) <= 119) then
             temp[1] := upcase(nombre[1]);
 
-        for i := 2 to i-1 do
+        for i := 2 to length(temp) do
         begin
-            if (ord(nombre[i]) >= 97) and (ord(nombre[i]) <= 119) then
+
+            //Se modifican todas las mayúsculas, para evitar casos como 'fRAnCisCo PEralTA' siendo aceptados tal y como están.
+            if (ord(nombre[i]) >= 65) and (ord(nombre[i]) <= 90) then 
+                temp[i] := LowerCase(nombre[i]);
+
+            //Se aplican mayúsculas de nuevo, según ciertas reglas
+            if (ord(temp[i]) >= 97) and (ord(temp[i]) <= 119) and (i <= length(nombre) - 1) then 
             begin
-                if (ord(nombre[i-1]) = 32) or (ord(nombre[i-1]) = 45)  and (ord(nombre[i+1]) <> 32) then
+                if (ord(nombre[i-1]) = 32) or (ord(nombre[i-1]) = 45) and (ord(nombre[i+1]) <> 32) then
                     temp[i] := upcase(nombre[i]);  
             end;
         end;

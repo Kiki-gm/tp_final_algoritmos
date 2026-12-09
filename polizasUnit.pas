@@ -27,6 +27,8 @@ interface
 implementation
     procedure inicializarPoliza(var poliza : datosPoliza);
     begin
+        poliza.marca := '';
+        poliza.modelo := '';
         poliza.yearVehicle := 2000;
         poliza.estado := true;
         poliza.fecha.carga.D := 1; 

@@ -312,6 +312,12 @@ implementation
                     if inputValido then
                     begin
                         cliente := copia;
+
+                        if campo = 1 then
+                            cliente.apellidoYNombres := aplicarMayus(cliente.apellidoYNombres)
+                        else if campo = 2 then
+                            cliente.direccion := aplicarMayus(cliente.direccion);
+
                         confirmado := true;
                     end
                     else

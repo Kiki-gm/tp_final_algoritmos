@@ -1,3 +1,22 @@
+## RESUMEN DE CAMBIOS EFFECTUADOS EN COMMIT ACTUAL
+
+##En gestionPolizas, el día VigenciaDesde puede ingresarse de tal manera que ocurra después de VigenciaHasta. Además, 
+## cuando salta la pantalla de error, los datos erróneos no se revierten, lo que permite que se guarden a pesar de estar mal.
+##      -> Se ampliaron los condicionales de fecha a fechaDesde, para verificar, que esta no supere a fechaHasta. 
+##         Además, ya no es posible ingresar una fecha que haya dado error.
+
+##En gestiónPolizas, el subprograma inicializarPoliza no inicializaba los campos de marca y modelo, provocando que el
+## menú para dar el alta continuase renderizando datos erróneos tras el mensaje de error, o que muestre texto basura.
+##      -> Se cambió el subprograma inicializarPoliza para también inicializar marca y modelo.
+
+##En gestionPolizas y gestionClientes, dar un perfil de alta verificaba que los datos ingresados fuesen adecuados, pero
+## solo en lo estrictamente necesario, provocando que no se verificasen las mayúsculas.
+## Además, el subprograma aplicarMayus era imperfecto, permitiendo que strings como 'CheVROleT' se almacenaran así, sin 
+## modificaciones.
+##      -> El subprograma aplicarMayus ahora es más preciso, deshaciendo todas las mayúsculas de una palabra, y 
+##          volviéndolas a aplicar por su cuenta.
+##      -> El subprograma aplicarMayus se ha aplicado a los menúes de ingreso de datos, en aquellos campos que lo requieran.
+
 tempCodeRunnerFile.pas
 test.pas
 test2.pas

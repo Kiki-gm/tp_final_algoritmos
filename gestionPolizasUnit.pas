@@ -1,4 +1,5 @@
 unit gestionPolizasUnit;
+{$codepage UTF8}
 
 interface
     uses crt, Dos, interfazDeUsuarioUnit, arbolClientesUnit, arbolPolizasUnit, archivoClientesUnit, archivoPolizasUnit, clientesUnit, polizasUnit, tiposUnit, verificacionUnit;
@@ -234,7 +235,7 @@ implementation
                     1..2:
                     begin
                         escribirSeguido(v, etiquetaCampoPoliza(i), colorBase);
-                        if filaActiva and form.editandoTexto then
+                        if (filaActiva) and (form.editandoTexto) then
                             escribirSeguido(v, form.textoTemp + '_', White)
                         else if (form.modo = modoAltaPoliza) and (not form.completados[i]) then
                             escribirSeguido(v, '<pendiente>', DarkGray)
@@ -674,7 +675,7 @@ implementation
             max : Word;
         begin
             campo := form.seleccion;
-            form.textoTemp := obtenerCampoPolizaTexto(poliza, campo);
+            form.textoTemp := obtenerCampoPolizaTexto(poliza, campo); //actualmente, los datos extraidos no concuerdan con lo
             form.editandoTexto := true;
 
             if campo = 1 then max := 20
@@ -700,6 +701,12 @@ implementation
                     if inputValido then
                     begin
                         poliza := copia;
+
+                        if campo = 1 then
+                            poliza.marca := aplicarMayus(poliza.marca)
+                        else if campo = 2 then
+                            poliza.modelo := aplicarMayus(poliza.modelo);
+
                         confirmado := true;
                     end
                     else
@@ -715,13 +722,19 @@ implementation
         procedure editarFechaPoliza(var fecha : tFecha; var form : registroFormularioPoliza; tipoFila : Integer; var confirmado : Boolean; var polizaRef : datosPoliza);
         var
             k : tecla;
-            d, m, a : Integer;
+            d, m, a, d2, m2, a2 : Integer;
+            menuError : registroMenu;
+            seleccionError : Integer;
             errorMsg : String;
             esValido : Boolean;
         begin
             d := fecha.D;
             m := fecha.M;
             a := fecha.A;
+
+            d2 := fecha.D;
+            m2 := fecha.M;
+            a2 := fecha.A;
 
             form.campoFecha := 1;
             form.tipoFechaActiva := tipoFila;
@@ -776,6 +789,14 @@ implementation
                             esValido := false;
                             errorMsg := 'Año de vigencia desde no puede ser mayor a ' + integerToString(aActual);
                         end;
+
+                        if (a > polizaRef.fecha.vigenciaHasta.A) or 
+                        ((a = polizaRef.fecha.vigenciaHasta.A) and (m > polizaRef.fecha.vigenciaHasta.M)) or
+                        ((a = polizaRef.fecha.vigenciaHasta.A) and (m = polizaRef.fecha.vigenciaHasta.M) and (d >= polizaRef.fecha.vigenciaHasta.D)) then
+                        begin
+                            esValido := false;
+                            errorMsg := 'La fecha desde debe ser menor a la fecha hasta';
+                        end;
                     end
                     else if tipoFila = 6 then
                     begin
@@ -802,6 +823,13 @@ implementation
                     end;
                 end;
             until confirmado or (k = escape);
+
+            if k = escape then
+            begin
+                fecha.D := d2;
+                fecha.M := m2;
+                fecha.A := a2;      
+            end;
 
             form.campoFecha := 0;
         end;

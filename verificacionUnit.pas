@@ -17,9 +17,11 @@ interface
     function diasDelMes(m, a : Integer) : Integer;
 
     function completarCeros(dni : tDNI) : tDNI;
+    function completarNumPol(numPol : tNumeroPoliza) : tNumeroPoliza;
     function esDNI(dni : tDNI) : Boolean;
     function esPatente(patente : tPatente) : Boolean;
     function coberturaAString(input : tipoCobertura): String;
+    function estadoAString(input : Boolean): String;
     function fechaEsMenor(fecha1 : tFecha; fecha2 : tFecha) : Boolean;
 
     function suprimirEspacios(fullName: String): String;
@@ -149,6 +151,18 @@ implementation
         completarCeros := s;
     end;
 
+    function completarNumPol(numPol : tNumeroPoliza) : tNumeroPoliza;
+    var
+        s : tNumeroPoliza;
+    begin
+        s := numPol;
+        while Length(s) < 32 do
+        begin
+            s := Concat('0', s);
+        end;
+        completarNumPol := s;
+    end;
+
     function coberturaAString(input : tipoCobertura): String;
     var
         temp : String;
@@ -161,6 +175,14 @@ implementation
             todoRiesgo: temp := 'TR';
         end;
         coberturaAString := temp;
+    end;
+
+    function estadoAString(input : Boolean): String;
+    begin
+        if input then
+            estadoAString := 'Vigente'
+        else
+            estadoAString := 'No vigente';
     end;
 
     function fechaEsMenor(fecha1 : tFecha; fecha2 : tFecha) : Boolean;

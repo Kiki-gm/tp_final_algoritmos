@@ -2,7 +2,7 @@ unit listadosUnit;
 {$codepage UTF8}
 
 interface
-    uses crt, archivoPolizasUnit, archivoClientesUnit, clientesUnit, polizasUnit, arbolClientesUnit, arbolPolizasUnit, tiposUnit, tablasUnit, interfazDeUsuarioUnit, verificacionUnit;
+    uses crt, Dos, archivoPolizasUnit, archivoClientesUnit, clientesUnit, polizasUnit, arbolClientesUnit, arbolPolizasUnit, tiposUnit, tablasUnit, interfazDeUsuarioUnit, verificacionUnit;
 
     procedure listados(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
 
@@ -68,7 +68,7 @@ implementation
             stop := false;
             encontrado := false;
             dibujarEscape(false);
-            ventanaActual := dibujarVentana('Listado de Pólizas', 24, 1, 0, 0);
+            ventanaActual := dibujarVentana('Listado de clientes', 24, 1, 0, 0);
             repeat
                 escribirEnVentana(ventanaActual, 'DNI: ' + tempString + ' ');
                 GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
@@ -211,7 +211,7 @@ implementation
             stop := false;
             encontrado := false;
             dibujarEscape(false);
-            ventanaActual := dibujarVentana('Listado de Pólizas', 24, 1, 0, 0);
+            ventanaActual := dibujarVentana('Consulta por patente', 24, 1, 0, 0);
             repeat
                 escribirEnVentana(ventanaActual, 'Patente: ' + patenteIngresada + ' ');
                 GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
@@ -249,31 +249,135 @@ implementation
 
                     ClrScr;
 
-                    ventanaActual := dibujarVentana('Listado de Pólizas', 50, 7, 0, 0);
+                    ventanaActual := dibujarVentana('Poliza con patente: ' + patenteIngresada, 50, 10, 0, 0);
                     escribirEnVentana(ventanaActual, 'N° Poliza: ' + poliza.numPol);
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'DNI: ' + poliza.DNI);
                     avanzarCursorVentana(ventanaActual);
                     escribirEnVentana(ventanaActual, 'Cliente: ' + cliente.apellidoYNombres);
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    escribirEnVentana(ventanaActual, 'Vigente desde: ' + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Patente: ' + poliza.patente);
+                    escribirEnVentana(ventanaActual, 'Vigente hasta: ' + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
                     avanzarCursorVentana(ventanaActual);
                     escribirEnVentana(ventanaActual, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
                     avanzarCursorVentana(ventanaActual);
                     escribirEnVentana(ventanaActual, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
                     avanzarCursorVentana(ventanaActual);
                     escribirEnVentana(ventanaActual, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Estado: ' + estadoAString(poliza.estado));
 
                     ReadKey;
                 end;
             end; 
         end;
 
-        procedure generarArchivo(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
+        procedure generarArchivo(var archivoPolizas : tArchivoPolizas);
         var 
             archivoDeSalida : TextFile;
+            ventanaActual : infoVentana;
+            menuActual : registroMenu;
+            poliza : datosPoliza;
+            teclaPresionada : tecla;
+            seleccionActual : integer;
+            fecha, hora, numPolIngresado : String;
+            stop, encontrado : Boolean;
+            a, mon, d, wD, h, min, s, mS : Word;
         begin
-            
+            ClrScr;
+            numPolIngresado := '';
+            stop := false;
+            encontrado := false;
+            dibujarEscape(false);
+            ventanaActual := dibujarVentana('Generacion de archivo', 48, 1, 0, 0);
+            repeat
+                escribirEnVentana(ventanaActual, 'N° de poliza: ' + numPolIngresado + ' ');
+                GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
+
+                teclaPresionada := numero;
+                leerSoloTexto(numPolIngresado, 32, teclaPresionada);
+
+                if teclaPresionada = escape then
+                    stop := true;
+
+                if (teclaPresionada = enter) and esNumero(numPolIngresado) then
+                    stop := true;
+            until stop;
+
+            if teclaPresionada <> escape then
+            begin
+                numPolIngresado := completarNumPol(numPolIngresado);
+
+                {$i-}
+                leerArchivoPolizas(archivoPolizas, stringToInteger(numPolIngresado), poliza);
+                {$i+}
+
+                encontrado := IOResult = 0;
+
+                if not encontrado then
+                begin
+                    ClrScr;
+                    inicializarMenu(menuActual);
+                    agregarOpcion(menuActual, 'Salir');
+                    seleccionActual := 1;
+                    menuHorizontal('La poliza con N° ' + numPolIngresado  + ' no esta registrada', menuActual, seleccionActual, 30, 1, 0, 0);
+                end
+                else
+                begin
+                    ClrScr;
+
+                    ventanaActual := dibujarVentana('Datos de póliza N° ' + numPolIngresado, 60, 11, 0, 0);
+                    escribirEnVentana(ventanaActual, 'DNI: ' + poliza.DNI);
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Patente: ' + poliza.patente);
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Vigente desde: ' + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Vigente hasta: ' + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Estado: ' + estadoAString(poliza.estado));
+                    avanzarCursorVentana(ventanaActual);
+                    avanzarCursorVentana(ventanaActual);
+
+                    GetDate(a,mon,d,wD);
+                    GetTime(h,min,s,mS);
+                    fecha := integerToString(d) + '/' + integerToString(mon) + '/' + integerToString(a);
+                    hora := integerToString(h) + '-' + integerToString(min) + '-' + integerToString(s);
+
+                    escribirEnVentana(ventanaActual, 'Emitido: ' + fecha + ' a las ' + hora);
+
+                    Assign(archivoDeSalida, 'output\' + poliza.patente + '_' + hora + '.txt');
+                    Rewrite(archivoDeSalida);
+
+                    WriteLn(archivoDeSalida, 'Datos de póliza N° ' + numPolIngresado);
+                    WriteLn(archivoDeSalida, 'DNI: ' + poliza.DNI);
+                    WriteLn(archivoDeSalida, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    WriteLn(archivoDeSalida, 'Patente: ' + poliza.patente);
+                    WriteLn(archivoDeSalida, 'Vigente desde: ' + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
+                    WriteLn(archivoDeSalida, 'Vigente hasta: ' + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+                    WriteLn(archivoDeSalida, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
+                    WriteLn(archivoDeSalida, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
+                    WriteLn(archivoDeSalida, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
+                    WriteLn(archivoDeSalida, 'Estado: ' + estadoAString(poliza.estado));
+                    WriteLn(archivoDeSalida, '');
+                    WriteLn(archivoDeSalida, 'Emitido: ' + fecha + ' a las ' + hora);
+
+                    Close(archivoDeSalida);
+
+                    ReadKey;
+                end;
+            end; 
         end;
 
     var
@@ -299,7 +403,7 @@ implementation
                 2: listadoPolizasCliente(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
                 3: listadoPolizas(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
                 4: consultaPorPatente(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
-                5: generarArchivo(archivoClientes, archivoPolizas, arbolClientes, arbolPolizas);
+                5: generarArchivo(archivoPolizas);
             end;
 
         until seleccion = -1;

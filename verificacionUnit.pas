@@ -1,7 +1,7 @@
 unit verificacionUnit;
 
 interface
-    uses tiposUnit, crt, polizasUnit;
+    uses tiposUnit, dos, crt, polizasUnit;
 
     function esLetra(c : Char) : Boolean;
     function esNumero(input : String): Boolean;
@@ -13,6 +13,11 @@ interface
 
     function numeroConCeros(n, digitos : Integer) : String;
     function diasDelMes(m, a : Integer) : Integer;
+    function fechaAStr(f : tFecha) : String;
+    function fechaActual : tFecha;
+    function fechaAClave(f : tFecha) : LongInt;
+    function calcularEdad(nac : tFecha) : Integer;
+    function ajustarAnchoString(s : String; ancho : Integer) : String;
 
     function completarCeros(dni : tDNI) : tDNI;
     function esDNI(dni : tDNI) : Boolean;
@@ -117,7 +122,7 @@ implementation
 
     function realToString(input : Real): String;
     begin
-        Str(input, realToString);
+        Str(input:0:2, realToString);
     end;
     
     function integerToString(input : Integer): String;
@@ -135,6 +140,62 @@ implementation
             s := Concat('0', s);
         end;
         completarCeros := s;
+    end;
+
+    function fechaAStr(f : tFecha) : String;
+    begin
+        fechaAStr := numeroConCeros(f.D, 2) + '/' + numeroConCeros(f.M, 2) + '/' + numeroConCeros(f.A, 4);
+    end;
+
+    function fechaActual : tFecha;
+    var
+        y, m, d, dow : Word;
+        f : tFecha;
+    begin
+        GetDate(y, m, d, dow);
+        f.A := y;
+        if (m >= 1) and (m <= 12) then f.M := m else f.M := 1;
+        if (d >= 1) and (d <= 31) then f.D := d else f.D := 1;
+        fechaActual := f;
+    end;
+
+    function fechaAClave(f : tFecha) : LongInt;
+    begin
+        fechaAClave := LongInt(f.A) * 10000 + LongInt(f.M) * 100 + LongInt(f.D);
+    end;
+
+    function calcularEdad(nac : tFecha) : Integer;
+    var
+        edad : Integer;
+        ref : tFecha;
+    begin
+        ref := fechaActual;
+        if fechaAClave(ref) <= fechaAClave(nac) then
+            calcularEdad := 0
+        else
+        begin
+            edad := Integer(ref.A) - Integer(nac.A);
+            if (ref.M < nac.M) or ((ref.M = nac.M) and (ref.D < nac.D)) then
+                Dec(edad);
+            if edad < 0 then
+                edad := 0;
+            calcularEdad := edad;
+        end;
+    end;
+
+    function ajustarAnchoString(s : String; ancho : Integer) : String;
+    var
+        res : String;
+    begin
+        if Length(s) > ancho then
+            res := Copy(s, 1, ancho)
+        else
+        begin
+            res := s;
+            while Length(res) < ancho do
+                res := res + ' ';
+        end;
+        ajustarAnchoString := res;
     end;
 
     function esDNI(dni : tDNI) : Boolean;

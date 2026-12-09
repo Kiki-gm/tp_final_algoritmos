@@ -68,7 +68,7 @@ implementation
             stop := false;
             encontrado := false;
             dibujarEscape(false);
-            ventanaActual := dibujarVentana('Listado de clientes', 24, 1, 0, 0);
+            ventanaActual := dibujarVentana('Listado de Polizas de un Cliente', 36 , 1, 0, 0);
             repeat
                 escribirEnVentana(ventanaActual, 'DNI: ' + tempString + ' ');
                 GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
@@ -176,7 +176,7 @@ implementation
                 leerArchivoClientes(archivoClientes, buscarPosicionClientePorDNI(arbolClientes, poliza.DNI), cliente);
 
                 cargarEnCelda(regT, i, 0, poliza.numPol);
-                cargarEnCelda(regT, i, 1, poliza.DNI + ': ' + cliente.apellidoYNombres);
+                cargarEnCelda(regT, i, 1, 'DNI: ' + poliza.DNI + ' - Nombre y Apellido: ' + cliente.apellidoYNombres);
 
                 vehiculoA := numeroAStringAcotado(poliza.yearVehicle, 4);
                 cargarEnCelda(regT, i, 2, poliza.marca + ' ' + poliza.modelo + ' ' + vehiculoA);
@@ -250,25 +250,40 @@ implementation
                     ClrScr;
 
                     ventanaActual := dibujarVentana('Poliza con patente: ' + patenteIngresada, 50, 10, 0, 0);
-                    escribirEnVentana(ventanaActual, 'N° Poliza: ' + poliza.numPol);
+
+                    {
+                     Declaramos explícitamente como shortString, porque sino Pascal patalea, confundiéndolo con un UnicodeString, 
+                     y provocando que escribirEnVentana vomite.
+                    }
+
+                    escribirEnVentana(ventanaActual, ShortString('N° Poliza: ') + poliza.numPol);
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'DNI: ' + poliza.DNI);
+                    escribirEnVentana(ventanaActual, ShortString('DNI: ') + poliza.DNI);
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Cliente: ' + cliente.apellidoYNombres);
+                    escribirEnVentana(ventanaActual, ShortString('Cliente: ') + cliente.apellidoYNombres);
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vigente desde: ' + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
+                    escribirEnVentana(ventanaActual, ShortString('Vigente desde: ') + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vigente hasta: ' + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+                    escribirEnVentana(ventanaActual, ShortString('Vigente hasta: ') + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    escribirEnVentana(ventanaActual, ShortString('Vehículo: ') + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
+                    escribirEnVentana(ventanaActual, ShortString('Suma asegurada: $') + realAStringRedondeado(poliza.sumaAsegurada, 2));
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
+                    escribirEnVentana(ventanaActual, ShortString('Valor cuota: $') + realAStringRedondeado(poliza.valorCuota, 2));
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
+                    escribirEnVentana(ventanaActual, ShortString('Tipo de cobertura: ') + coberturaAString(poliza.cobertura));
+
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Estado: ' + estadoAString(poliza.estado));
+                    escribirEnVentana(ventanaActual, ShortString('Estado: ') + estadoAString(poliza.estado));
 
                     ReadKey;
                 end;
@@ -285,7 +300,7 @@ implementation
             seleccionActual : integer;
             fecha, hora, numPolIngresado : String;
             stop, encontrado : Boolean;
-            a, mon, d, wD, h, min, s, mS : Word;
+            a, mon, d, wD, h, min, s, mS, temp : Word;
         begin
             ClrScr;
             numPolIngresado := '';
@@ -294,7 +309,7 @@ implementation
             dibujarEscape(false);
             ventanaActual := dibujarVentana('Generacion de archivo', 48, 1, 0, 0);
             repeat
-                escribirEnVentana(ventanaActual, 'N° de poliza: ' + numPolIngresado + ' ');
+                escribirEnVentana(ventanaActual,  ShortString('N° de poliza: ') + numPolIngresado + ' ');
                 GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
 
                 teclaPresionada := numero;
@@ -311,11 +326,7 @@ implementation
             begin
                 numPolIngresado := completarNumPol(numPolIngresado);
 
-                {$i-}
-                leerArchivoPolizas(archivoPolizas, stringToInteger(numPolIngresado), poliza);
-                {$i+}
-
-                encontrado := IOResult = 0;
+                verificarExistenciaNumPol(archivoPolizas, numPolIngresado, encontrado);
 
                 if not encontrado then
                 begin
@@ -323,55 +334,77 @@ implementation
                     inicializarMenu(menuActual);
                     agregarOpcion(menuActual, 'Salir');
                     seleccionActual := 1;
-                    menuHorizontal('La poliza con N° ' + numPolIngresado  + ' no esta registrada', menuActual, seleccionActual, 30, 1, 0, 0);
+                    menuHorizontal( ShortString('La poliza con N° ') + numPolIngresado  +  ShortString(' no esta registrada'), menuActual, seleccionActual, 30, 1, 0, 0);
                 end
                 else
                 begin
                     ClrScr;
 
-                    ventanaActual := dibujarVentana('Datos de póliza N° ' + numPolIngresado, 60, 11, 0, 0);
-                    escribirEnVentana(ventanaActual, 'DNI: ' + poliza.DNI);
+                    inicializarPoliza(poliza);
+                    leerArchivoPolizas(archivoPolizas, stringToInteger(numPolIngresado), poliza);
+
+                    ventanaActual := dibujarVentana( ShortString('Datos de póliza N° ') + numPolIngresado, 60, 11, 0, 0);
+                    escribirEnVentana(ventanaActual, ShortString('DNI: ') + poliza.DNI);
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    escribirEnVentana(ventanaActual, ShortString('Vehículo: ') + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Patente: ' + poliza.patente);
+                    escribirEnVentana(ventanaActual, ShortString('Patente: ') + poliza.patente);
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vigente desde: ' + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
+                    escribirEnVentana(ventanaActual, ShortString('Vigente desde: ') + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Vigente hasta: ' + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+                    escribirEnVentana(ventanaActual,  ShortString('Vigente hasta: ') + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
+                    escribirEnVentana(ventanaActual,  ShortString('Suma asegurada: $') + realAStringRedondeado(poliza.sumaAsegurada, 2));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
+                    escribirEnVentana(ventanaActual,  ShortString('Valor cuota: $') + realAStringRedondeado(poliza.valorCuota, 2));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
+                    escribirEnVentana(ventanaActual,  ShortString('Tipo de cobertura: ') + coberturaAString(poliza.cobertura));
                     avanzarCursorVentana(ventanaActual);
-                    escribirEnVentana(ventanaActual, 'Estado: ' + estadoAString(poliza.estado));
+                    escribirEnVentana(ventanaActual,  ShortString('Estado: ') + estadoAString(poliza.estado));
                     avanzarCursorVentana(ventanaActual);
                     avanzarCursorVentana(ventanaActual);
 
                     GetDate(a,mon,d,wD);
                     GetTime(h,min,s,mS);
-                    fecha := integerToString(d) + '/' + integerToString(mon) + '/' + integerToString(a);
-                    hora := integerToString(h) + '-' + integerToString(min) + '-' + integerToString(s);
+                    fecha := numeroConCeros(d,2) + '/' + numeroConCeros(mon,2) + '/' + integerToString(a);
+                    hora := numeroConCeros(h,2) + ':' + numeroConCeros(min,2) + ':' + numeroConCeros(s,2);
 
                     escribirEnVentana(ventanaActual, 'Emitido: ' + fecha + ' a las ' + hora);
 
-                    Assign(archivoDeSalida, 'output\' + poliza.patente + '_' + hora + '.txt');
-                    Rewrite(archivoDeSalida);
+                    hora := integerToString(h) + '-' + integerToString(min) + '-' + integerToString(s);
 
-                    WriteLn(archivoDeSalida, 'Datos de póliza N° ' + numPolIngresado);
-                    WriteLn(archivoDeSalida, 'DNI: ' + poliza.DNI);
-                    WriteLn(archivoDeSalida, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
-                    WriteLn(archivoDeSalida, 'Patente: ' + poliza.patente);
-                    WriteLn(archivoDeSalida, 'Vigente desde: ' + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
-                    WriteLn(archivoDeSalida, 'Vigente hasta: ' + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
-                    WriteLn(archivoDeSalida, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
-                    WriteLn(archivoDeSalida, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
-                    WriteLn(archivoDeSalida, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
-                    WriteLn(archivoDeSalida, 'Estado: ' + estadoAString(poliza.estado));
+                    {
+                     Hay que crear el directorio si es que no existe, porque sino, a Pascal le da diarrea. 
+                     Si se crea el archivo archivoDeSalida, con output\ al inicio, pascal automáticamente busca
+                     un directorio con ese nombre. Si no existe, ocurrirá un error al hacer rewrite, puesto que 
+                     no se podrá encontrar. Por supuesto, hay muchos tipos de errores posibles, pero creo que 
+                     ese el único que puede suceder en este caso, por lo que debería andar bien.
+                    }
+                    Assign(archivoDeSalida, ShortString('output\') + poliza.patente + ShortString('_') + hora + ShortString('.txt'));
+                    {$i-}
+                    Rewrite(archivoDeSalida);
+                    {$i+}
+
+                    if IOResult <> 0 then
+                    begin
+                        MkDir('output\');
+                        Assign(archivoDeSalida, ShortString('output\') + poliza.patente + ShortString('_') + hora + ShortString('.txt'));
+                        Rewrite(archivoDeSalida);
+                    end;
+
+                    //Se cambian caracteres como 'ó' porque el TextFile no los reconoce y queda algo confuso
+                    WriteLn(archivoDeSalida,  ShortString('Datos de poliza Nro ') + numPolIngresado);
+                    WriteLn(archivoDeSalida,  ShortString('DNI: ') + poliza.DNI);
+                    WriteLn(archivoDeSalida,  ShortString('Vehiculo: ') + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    WriteLn(archivoDeSalida,  ShortString('Patente: ') + poliza.patente);
+                    WriteLn(archivoDeSalida,  ShortString('Vigente desde: ') + integerToString(poliza.fecha.vigenciaDesde.D) + '/' + integerToString(poliza.fecha.vigenciaDesde.M) + '/' + integerToString(poliza.fecha.vigenciaDesde.A));
+                    WriteLn(archivoDeSalida,  ShortString('Vigente hasta: ') + integerToString(poliza.fecha.vigenciaHasta.D) + '/' + integerToString(poliza.fecha.vigenciaHasta.M) + '/' + integerToString(poliza.fecha.vigenciaHasta.A));
+                    WriteLn(archivoDeSalida,  ShortString('Suma asegurada: $') + realAStringRedondeado(poliza.sumaAsegurada, 2));
+                    WriteLn(archivoDeSalida,  ShortString('Valor cuota: $') + realAStringRedondeado(poliza.valorCuota, 2));
+                    WriteLn(archivoDeSalida,  ShortString('Tipo de cobertura: ') + coberturaAString(poliza.cobertura));
+                    WriteLn(archivoDeSalida,  ShortString('Estado: ') + estadoAString(poliza.estado));
                     WriteLn(archivoDeSalida, '');
-                    WriteLn(archivoDeSalida, 'Emitido: ' + fecha + ' a las ' + hora);
+                    WriteLn(archivoDeSalida,  ShortString('Emitido: ') + fecha + ShortString(' a las ') + hora);
 
                     Close(archivoDeSalida);
 

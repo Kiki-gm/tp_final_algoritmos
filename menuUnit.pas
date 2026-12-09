@@ -1584,16 +1584,6 @@ implementation
         end;
     end;
 
-    procedure listado;
-    begin
-        
-    end;
-
-    procedure estadisticas; 
-    begin
-        
-    end;
-
     procedure menuPrincipal;
     var
         menuPrincipal : registroMenu;
@@ -1621,8 +1611,7 @@ implementation
                 -1: salirDelPrograma(archivoClientes);
                 1: gestionDeClientes(archivoClientes);
                 2: gestionDePolizas(archivoClientes, archivoPolizas);
-                3: listado;
-                4: estadisticas;
+                4: estadisticas(archivoClientes, archivoPolizas);
             end;
 
         until seleccion = -1;

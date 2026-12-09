@@ -270,7 +270,10 @@ implementation
         end;
 
         procedure generarArchivo(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
+        var 
+            archivoDeSalida : TextFile;
         begin
+            
         end;
 
     var

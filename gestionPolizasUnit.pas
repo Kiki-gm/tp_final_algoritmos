@@ -1,12 +1,15 @@
 unit gestionPolizasUnit;
 
 interface
-    uses crt, interfazDeUsuarioUnit, arbolClientesUnit, arbolPolizasUnit, archivoClientesUnit, archivoPolizasUnit, clientesUnit, polizasUnit, tiposUnit, verificacionUnit;
+    uses crt, Dos, interfazDeUsuarioUnit, arbolClientesUnit, arbolPolizasUnit, archivoClientesUnit, archivoPolizasUnit, clientesUnit, polizasUnit, tiposUnit, verificacionUnit;
 
     procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
 
 
 implementation
+
+    var
+        aActual : Word;
 
     procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
     var
@@ -16,6 +19,7 @@ implementation
         cliente : datosCliente;
         poliza : datosPoliza;
         stop, polizaRegistrada : Boolean;
+        a,m,d,wD : Word;
 
         type
             tModoFormularioPoliza = (modoVerPoliza, modoEditarPoliza, modoAltaPoliza);
@@ -744,7 +748,7 @@ implementation
                         case form.campoFecha of
                             1: begin Inc(d); if d > diasDelMes(m, a) then d := 1; end;
                             2: begin Inc(m); if m > 12 then m := 1; end;
-                            3: if a < 2050 then Inc(a);
+                            3: if (a < (aActual + 100)) then Inc(a);
                         end;
                     end;
                     abajo:
@@ -752,7 +756,7 @@ implementation
                         case form.campoFecha of
                             1: begin Dec(d); if d < 1 then d := diasDelMes(m, a); end;
                             2: begin Dec(m); if m < 1 then m := 12; end;
-                            3: if a > 2020 then Dec(a);
+                            3: if a > aActual then Dec(a);
                         end;
                     end;
                 end;
@@ -767,10 +771,10 @@ implementation
 
                     if tipoFila = 5 then
                     begin
-                        if a > 2026 then
+                        if a > aActual then
                         begin
                             esValido := false;
-                            errorMsg := 'Año de vigencia desde no puede ser mayor a 2026';
+                            errorMsg := 'Año de vigencia desde no puede ser mayor a ' + integerToString(aActual);
                         end;
                     end
                     else if tipoFila = 6 then
@@ -1040,6 +1044,8 @@ implementation
         end;
 
     begin
+        GetDate(a,m,d,wD);
+        aActual := a;
         ingresarDniPatenteFormulario(dniStr, patenteStr, stop, aPolizas, fPolizas);
 
         if not stop then

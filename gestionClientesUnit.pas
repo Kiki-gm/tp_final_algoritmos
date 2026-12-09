@@ -1,14 +1,16 @@
 unit gestionClientesUnit;
 
 interface
-    uses crt, interfazDeUsuarioUnit, arbolClientesUnit, archivoClientesUnit, verificacionUnit, tiposUnit, clientesUnit; 
+    uses crt, Dos, interfazDeUsuarioUnit, arbolClientesUnit, archivoClientesUnit, verificacionUnit, tiposUnit, clientesUnit; 
     procedure gestionDeClientes(var f : tArchivoClientes; var aClientes : tArbolClientes);
 
 implementation
 
     const
         minA = 1800;
-        maxA = 2008;
+    
+    var
+        maxA : Word;
 
     procedure gestionDeClientes(var f : tArchivoClientes; var aClientes : tArbolClientes);
     var
@@ -19,6 +21,7 @@ implementation
         seleccionActual, indiceCliente : Integer;
         cliente : datosCliente;
         registrado, stop : Boolean;
+        a,m,d,wD : Word;
 
         type
             tModoFormulario = (modoVer, modoEditar, modoAlta);
@@ -557,6 +560,8 @@ implementation
         end;
 
     begin
+        GetDate(a,m,d,wD);
+        maxA := a - 18;
         ClrScr;
         tempString := '';
         stop := false;

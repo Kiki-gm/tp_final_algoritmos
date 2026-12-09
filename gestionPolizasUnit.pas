@@ -23,13 +23,14 @@ implementation
             tCompletadosPoliza = array[1..6] of Boolean;
 
             registroFormularioPoliza = record
-                modo          : tModoFormularioPoliza;
-                ventana       : infoVentana; 
-                seleccion     : 1..10;
-                editandoTexto : Boolean;
-                textoTemp     : String;
-                campoFecha    : 0..3; 
-                completados   : tCompletadosPoliza;
+                modo            : tModoFormularioPoliza;
+                ventana         : infoVentana; 
+                seleccion       : 1..10;
+                editandoTexto   : Boolean;
+                hayError        : Boolean;
+                textoTemp       : String;
+                campoFecha      : 0..3; 
+                completados     : tCompletadosPoliza;
                 tipoFechaActiva : 5..6;
             end;
 
@@ -37,6 +38,7 @@ implementation
                 ventana       : infoVentana;
                 seleccion     : 1..3;
                 editandoTexto : Boolean;
+                hayError        : Boolean;
                 textoTemp     : String;
                 completados   : array[1..2] of Boolean;
             end;
@@ -59,6 +61,92 @@ implementation
         begin
             poliza.sumaAsegurada := valorAseguradoPoliza(poliza);
             poliza.valorCuota := valorCuotaPoliza(poliza);
+        end;
+
+        procedure limpiarError(var formulario : registroFormularioPoliza);
+        var
+            vMsg : infoVentana;
+            i, anchoInterno : Integer;
+            limpio : String;
+        begin
+            anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
+            if anchoInterno < 1 then
+                Exit;
+
+            limpio := '';
+            for i := 1 to anchoInterno do
+                limpio := limpio + ' ';
+
+            vMsg := formulario.ventana;
+            vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+            vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+            escribirSeguido(vMsg, limpio, White);
+            TextColor(White);
+            formulario.hayError := false;
+        end;
+
+        procedure limpiarErrorBusqueda(var formulario : registroFormularioBusquedaPoliza);
+        var
+            vMsg : infoVentana;
+            i, anchoInterno : Integer;
+            limpio : String;
+        begin
+            anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
+            if anchoInterno < 1 then
+                Exit;
+
+            limpio := '';
+            for i := 1 to anchoInterno do
+                limpio := limpio + ' ';
+
+            vMsg := formulario.ventana;
+            vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+            vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+            escribirSeguido(vMsg, limpio, White);
+            TextColor(White);
+            formulario.hayError := false;
+        end;
+
+        procedure mostrarError(var formulario : registroFormularioPoliza; const msg : String);
+        var
+            vMsg : infoVentana;
+            anchoInterno : Integer;
+        begin
+            limpiarError(formulario);
+
+            if Length(msg) > 0 then
+            begin
+                anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
+                vMsg := formulario.ventana;
+                vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+                vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+                escribirSeguido(vMsg, Copy(msg, 1, anchoInterno), LightRed);
+                TextColor(White);
+                formulario.hayError := true;
+            end;
+
+            ReadKey;
+        end;
+
+        procedure mostrarErrorBusqueda(var formulario : registroFormularioBusquedaPoliza; const msg : String);
+        var
+            vMsg : infoVentana;
+            anchoInterno : Integer;
+        begin
+            limpiarErrorBusqueda(formulario);
+
+            if Length(msg) > 0 then
+            begin
+                anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
+                vMsg := formulario.ventana;
+                vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+                vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+                escribirSeguido(vMsg, Copy(msg, 1, anchoInterno), LightRed);
+                TextColor(White);
+                formulario.hayError := true;
+            end;
+
+            ReadKey;
         end;
 
         function obtenerCampoPolizaTexto(poliza : datosPoliza; campo : Integer) : String;
@@ -274,8 +362,6 @@ implementation
             yearOriginal : Word;
             esValido : Boolean;
             errorMsg : String;
-            menuError : registroMenu;
-            seleccionError : Integer;
         begin
             yearOriginal := yearV;
             form.editandoTexto := true;
@@ -284,6 +370,8 @@ implementation
             repeat
                 dibujarFilaPoliza(polizaRef, form, tipoFila);
                 k := leerTecla;
+                if form.hayError then
+                    limpiarError(form);
 
                 case k of
                     arriba:
@@ -303,11 +391,7 @@ implementation
                             confirmado := true
                         else
                         begin
-                            inicializarMenu(menuError);
-                            agregarOpcion(menuError, 'Presione enter para continuar');
-                            seleccionError := 1;
-                            menuVertical('Error: ' + errorMsg, menuError, seleccionError, 0, 12);
-                            limpiarConsolaEn(menuError.ventana);
+                            mostrarError(form, errorMsg);
                         end;
                     end;
                 end;
@@ -379,12 +463,13 @@ implementation
             end;
         end;
 
-        procedure ingresarDniPatenteFormulario(var dni : tDNI; var patente : tPatente; var cancel : Boolean);
+        procedure ingresarDniPatenteFormulario(var dni : tDNI; var patente : tPatente; var cancel : Boolean; var arbolPolizas : tArbolPolizas; var archivoPolizas : tArchivoPolizas);
         var
             form : registroFormularioBusquedaPoliza;
             k : tecla;
-            salir, confirmado : Boolean;
+            salir, confirmado, existePatente : Boolean;
             i : Integer;
+            polizaExistente : datosPoliza;
         begin
             form.seleccion := 1;
             form.editandoTexto := false;
@@ -405,6 +490,8 @@ implementation
 
             repeat
                 k := leerTecla;
+                if form.hayError then
+                    limpiarErrorBusqueda(form);
                 case k of
                     arriba:
                     begin
@@ -435,6 +522,8 @@ implementation
                                 repeat
                                     dibujarFilaBusquedaPoliza(dni, patente, form, form.seleccion);
                                     k := texto;
+                                    if form.hayError then
+                                        limpiarErrorBusqueda(form);
                                     if form.seleccion = 1 then
                                         leerSoloNumeros(form.textoTemp, 8, k)
                                     else
@@ -453,11 +542,35 @@ implementation
                                         end
                                         else
                                         begin
-                                            if esPatente(form.textoTemp) then
                                             begin
-                                                patente := UpCase(form.textoTemp);
-                                                form.completados[2] := true;
-                                                confirmado := true;
+                                                form.textoTemp := UpCase(form.textoTemp);
+                                                if not esPatente(form.textoTemp) then
+                                                begin
+                                                    form.completados[2] := false;
+                                                    mostrarErrorBusqueda(form, 'Formato de patente invalido.');
+                                                end
+                                                else
+                                                begin
+                                                    cargarAArbolPolizasOrdPatente(arbolPolizas, archivoPolizas);
+                                                    obtenerPolizaArbolPolizasOrdPatente(arbolPolizas, form.textoTemp, polizaExistente, existePatente);
+                                                    if existePatente then
+                                                    begin
+                                                        if polizaExistente.DNI = completarCeros(dni) then
+                                                        begin
+                                                            patente := form.textoTemp;
+                                                            form.completados[2] := true;
+                                                            confirmado := true;
+                                                        end
+                                                        else
+                                                            mostrarErrorBusqueda(form, 'La patente ya existe con otro DNI (' + polizaExistente.DNI + ').');
+                                                    end
+                                                    else
+                                                    begin
+                                                        patente := form.textoTemp;
+                                                        form.completados[2] := true;
+                                                        confirmado := true;
+                                                    end;
+                                                end;
                                             end;
                                         end;
                                     end;
@@ -552,10 +665,8 @@ implementation
         var
             k : tecla;
             copia : datosPoliza;
-            error : String;
-            menuError : registroMenu;
+            errorMsg : String;
             inputValido : Boolean;
-            seleccionError : Integer;
             campo : Integer;
             max : Word;
         begin
@@ -571,6 +682,8 @@ implementation
             repeat
                 dibujarFilaPoliza(poliza, form, campo);
                 k := texto;
+                if form.hayError then
+                    limpiarError(form);
                 if campo = 3 then
                     leerSoloNumeros(form.textoTemp, max, k)
                 else
@@ -580,7 +693,7 @@ implementation
                 begin
                     copia := poliza;
                     asignarCampoPolizaTexto(copia, campo, form.textoTemp);
-                    campoPolizaValido(campo, copia, inputValido, error);
+                    campoPolizaValido(campo, copia, inputValido, errorMsg);
                     if inputValido then
                     begin
                         poliza := copia;
@@ -594,12 +707,7 @@ implementation
                     end
                     else
                     begin
-                        inicializarMenu(menuError);
-                        agregarOpcion(menuError, 'Presione enter para continuar');
-                        seleccionError := 1;
-
-                        menuVertical('Error: ' + error, menuError, seleccionError, 0, 12);
-                        limpiarConsolaEn(menuError.ventana);
+                        mostrarError(form, errorMsg);
                     end;
                 end;
             until confirmado or (k = escape);
@@ -635,6 +743,9 @@ implementation
 
                 dibujarFilaPoliza(polizaRef, form, tipoFila);
                 k := leerTecla;
+
+                if form.hayError then
+                    limpiarError(form);
 
                 case k of
                     izquierda:
@@ -696,11 +807,7 @@ implementation
 
                     if not esValido then
                     begin
-                        inicializarMenu(menuError);
-                        agregarOpcion(menuError, 'Presione enter para continuar');
-                        seleccionError := 1;
-                        menuVertical('Error: ' + errorMsg, menuError, seleccionError, 0, 12);
-                        limpiarConsolaEn(menuError.ventana);
+                        mostrarError(form, errorMsg);
                         confirmado := false;
                     end
                     else
@@ -742,158 +849,157 @@ implementation
             k : tecla;
             salir, confirmado, esValido : Boolean;
             errorMsg : String;
-            menuError : registroMenu;
-            selErr, i : Integer;
+            i : Integer;
         begin
             registrado := false;
 
             if (modo = modoEditarPoliza) and (not poliza.estado) then
             begin
-                inicializarMenu(menuError);
-                agregarOpcion(menuError, 'Aceptar');
-                selErr := 1;
-                menuHorizontal('La poliza esta inactiva. No se puede modificar.', menuError, selErr, 45, 1, 0, 12);
-                limpiarConsolaEn(menuError.ventana);
-                exit;
-            end;
-
-            inicializarFormularioPoliza(form, modo);
-
-            if modo = modoAltaPoliza then
-            begin
-                inicializarPoliza(polizaCopia);
-                polizaCopia.numPol := generarNumeroDePoliza(fPol, FileSize(fPol));
-                polizaCopia.DNI := dni;
-                polizaCopia.patente := patente;
+                errorMsg := 'No se puede editar poliza inactiva';
+                mostrarError(form, errorMsg);
             end
             else
             begin
-                polizaCopia := poliza;
-                for i := 1 to 6 do
-                    form.completados[i] := true;
-            end;
+                inicializarFormularioPoliza(form, modo);
 
-            salir := false;
-            ClrScr;
-            recalcularMontosPoliza(polizaCopia);
-            dibujarFormularioPolizaCompleto(polizaCopia, form);
-
-            repeat
-                k := leerTecla;
-
-                case k of
-                    arriba: moverFilaPoliza(polizaCopia, form, -1);
-                    abajo:  moverFilaPoliza(polizaCopia, form, 1);
-                    escape: salir := true;
-                    enter:
-                        case form.seleccion of
-                            1, 2:
-                            begin
-                                editarCampoTextoPoliza(polizaCopia, form, confirmado);
-                                if confirmado then
-                                begin
-                                    form.completados[form.seleccion] := true;
-
-                                    if form.seleccion = 1 then
-                                    begin
-                                        verificarModelo(polizaCopia.modelo, polizaCopia.marca, esValido, errorMsg);
-                                        if not esValido then
-                                        begin
-                                            polizaCopia.modelo := '';
-                                            form.completados[2] := false;
-                                            form.completados[3] := false;
-                                        end;
-                                    end;
-
-                                    if form.completados[3] then
-                                    begin
-                                        verificarYearVehicle(polizaCopia.yearVehicle, LowerCase(polizaCopia.modelo), esValido, errorMsg);
-                                        if not esValido then
-                                            form.completados[3] := false;
-                                    end;
-
-                                    recalcularMontosPoliza(polizaCopia);
-                                end;
-                                dibujarFilaPoliza(polizaCopia, form, 1);
-                                dibujarFilaPoliza(polizaCopia, form, 2);
-                                dibujarFilaPoliza(polizaCopia, form, 3);
-                                dibujarFilaPoliza(polizaCopia, form, 7);
-                                dibujarFilaPoliza(polizaCopia, form, 8);
-                                dibujarFilaPoliza(polizaCopia, form, 10);
-                            end;
-                            3:
-                            begin
-                                editarYearVehiclePoliza(polizaCopia.yearVehicle, form, 3, confirmado, polizaCopia);
-                                if confirmado then
-                                begin
-                                    form.completados[3] := true;
-                                    recalcularMontosPoliza(polizaCopia);
-                                end;
-                                dibujarFilaPoliza(polizaCopia, form, 3);
-                                dibujarFilaPoliza(polizaCopia, form, 7);
-                                dibujarFilaPoliza(polizaCopia, form, 8);
-                                dibujarFilaPoliza(polizaCopia, form, 10);
-                            end;
-                            4:
-                            begin
-                                editarCoberturaPoliza(polizaCopia.cobertura, form, 4, confirmado, polizaCopia);
-                                if confirmado then
-                                begin
-                                    form.completados[4] := true;
-                                    recalcularMontosPoliza(polizaCopia);
-                                end;
-                                dibujarFilaPoliza(polizaCopia, form, 4);
-                                dibujarFilaPoliza(polizaCopia, form, 7);
-                                dibujarFilaPoliza(polizaCopia, form, 8);
-                                dibujarFilaPoliza(polizaCopia, form, 10);
-                            end;
-                            5:
-                            begin
-                                editarFechaPoliza(polizaCopia.fecha.vigenciaDesde, form, 5, confirmado, polizaCopia);
-                                if confirmado then
-                                begin
-                                    form.completados[5] := true;
-                                    recalcularMontosPoliza(polizaCopia);
-                                end;
-                                dibujarFilaPoliza(polizaCopia, form, 5);
-                                dibujarFilaPoliza(polizaCopia, form, 7);
-                                dibujarFilaPoliza(polizaCopia, form, 8);
-                                dibujarFilaPoliza(polizaCopia, form, 10);
-                            end;
-                            6:
-                            begin
-                                editarFechaPoliza(polizaCopia.fecha.vigenciaHasta, form, 6, confirmado, polizaCopia);
-                                if confirmado then
-                                begin
-                                    form.completados[6] := true;
-                                    recalcularMontosPoliza(polizaCopia);
-                                end;
-                                dibujarFilaPoliza(polizaCopia, form, 6);
-                                dibujarFilaPoliza(polizaCopia, form, 7);
-                                dibujarFilaPoliza(polizaCopia, form, 8);
-                                dibujarFilaPoliza(polizaCopia, form, 10);
-                            end;
-                            10:
-                            begin
-                                if todosCompletadosPoliza(form) then
-                                begin
-                                    recalcularMontosPoliza(polizaCopia);
-                                    poliza := polizaCopia;
-
-                                    if modo = modoAltaPoliza then
-                                        registrarPoliza(fPol, poliza)
-                                    else
-                                        guardarPoliza(fPol, indiceRegistro, poliza);
-
-                                    registrado := true;
-                                    salir := true;
-                                end;
-                            end;
-                        end;
+                if modo = modoAltaPoliza then
+                begin
+                    inicializarPoliza(polizaCopia);
+                    polizaCopia.numPol := generarNumeroDePoliza(fPol, FileSize(fPol));
+                    polizaCopia.DNI := dni;
+                    polizaCopia.patente := patente;
+                end
+                else
+                begin
+                    polizaCopia := poliza;
+                    for i := 1 to 6 do
+                        form.completados[i] := true;
                 end;
-            until salir;
 
-            ClrScr;
+                salir := false;
+                ClrScr;
+                recalcularMontosPoliza(polizaCopia);
+                dibujarFormularioPolizaCompleto(polizaCopia, form);
+
+                repeat
+                    k := leerTecla;
+                    if form.hayError then
+                        limpiarError(form);
+
+                    case k of
+                        arriba: moverFilaPoliza(polizaCopia, form, -1);
+                        abajo:  moverFilaPoliza(polizaCopia, form, 1);
+                        escape: salir := true;
+                        enter:
+                            case form.seleccion of
+                                1, 2:
+                                begin
+                                    editarCampoTextoPoliza(polizaCopia, form, confirmado);
+                                    if confirmado then
+                                    begin
+                                        form.completados[form.seleccion] := true;
+
+                                        if form.seleccion = 1 then
+                                        begin
+                                            verificarModelo(polizaCopia.modelo, polizaCopia.marca, esValido, errorMsg);
+                                            if not esValido then
+                                            begin
+                                                polizaCopia.modelo := '';
+                                                form.completados[2] := false;
+                                                form.completados[3] := false;
+                                            end;
+                                        end;
+
+                                        if form.completados[3] then
+                                        begin
+                                            verificarYearVehicle(polizaCopia.yearVehicle, LowerCase(polizaCopia.modelo), esValido, errorMsg);
+                                            if not esValido then
+                                                form.completados[3] := false;
+                                        end;
+
+                                        recalcularMontosPoliza(polizaCopia);
+                                    end;
+                                    dibujarFilaPoliza(polizaCopia, form, 1);
+                                    dibujarFilaPoliza(polizaCopia, form, 2);
+                                    dibujarFilaPoliza(polizaCopia, form, 3);
+                                    dibujarFilaPoliza(polizaCopia, form, 7);
+                                    dibujarFilaPoliza(polizaCopia, form, 8);
+                                    dibujarFilaPoliza(polizaCopia, form, 10);
+                                end;
+                                3:
+                                begin
+                                    editarYearVehiclePoliza(polizaCopia.yearVehicle, form, 3, confirmado, polizaCopia);
+                                    if confirmado then
+                                    begin
+                                        form.completados[3] := true;
+                                        recalcularMontosPoliza(polizaCopia);
+                                    end;
+                                    dibujarFilaPoliza(polizaCopia, form, 3);
+                                    dibujarFilaPoliza(polizaCopia, form, 7);
+                                    dibujarFilaPoliza(polizaCopia, form, 8);
+                                    dibujarFilaPoliza(polizaCopia, form, 10);
+                                end;
+                                4:
+                                begin
+                                    editarCoberturaPoliza(polizaCopia.cobertura, form, 4, confirmado, polizaCopia);
+                                    if confirmado then
+                                    begin
+                                        form.completados[4] := true;
+                                        recalcularMontosPoliza(polizaCopia);
+                                    end;
+                                    dibujarFilaPoliza(polizaCopia, form, 4);
+                                    dibujarFilaPoliza(polizaCopia, form, 7);
+                                    dibujarFilaPoliza(polizaCopia, form, 8);
+                                    dibujarFilaPoliza(polizaCopia, form, 10);
+                                end;
+                                5:
+                                begin
+                                    editarFechaPoliza(polizaCopia.fecha.vigenciaDesde, form, 5, confirmado, polizaCopia);
+                                    if confirmado then
+                                    begin
+                                        form.completados[5] := true;
+                                        recalcularMontosPoliza(polizaCopia);
+                                    end;
+                                    dibujarFilaPoliza(polizaCopia, form, 5);
+                                    dibujarFilaPoliza(polizaCopia, form, 7);
+                                    dibujarFilaPoliza(polizaCopia, form, 8);
+                                    dibujarFilaPoliza(polizaCopia, form, 10);
+                                end;
+                                6:
+                                begin
+                                    editarFechaPoliza(polizaCopia.fecha.vigenciaHasta, form, 6, confirmado, polizaCopia);
+                                    if confirmado then
+                                    begin
+                                        form.completados[6] := true;
+                                        recalcularMontosPoliza(polizaCopia);
+                                    end;
+                                    dibujarFilaPoliza(polizaCopia, form, 6);
+                                    dibujarFilaPoliza(polizaCopia, form, 7);
+                                    dibujarFilaPoliza(polizaCopia, form, 8);
+                                    dibujarFilaPoliza(polizaCopia, form, 10);
+                                end;
+                                10:
+                                begin
+                                    if todosCompletadosPoliza(form) then
+                                    begin
+                                        recalcularMontosPoliza(polizaCopia);
+                                        poliza := polizaCopia;
+
+                                        if modo = modoAltaPoliza then
+                                            registrarPoliza(fPol, poliza)
+                                        else
+                                            guardarPoliza(fPol, indiceRegistro, poliza);
+
+                                        registrado := true;
+                                        salir := true;
+                                    end;
+                                end;
+                            end;
+                    end;
+                until salir;
+
+                ClrScr;
+            end;
         end;
 
         procedure menuVisualizacionPoliza(var fPol : tArchivoPolizas; indiceRegistro : Integer; var poliza : datosPoliza);
@@ -962,7 +1068,7 @@ implementation
         end;
 
     begin
-        ingresarDniPatenteFormulario(dniStr, patenteStr, stop);
+        ingresarDniPatenteFormulario(dniStr, patenteStr, stop, aPolizas, fPolizas);
 
         if not stop then
         begin

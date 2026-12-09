@@ -48,7 +48,7 @@ implementation
 
         procedure listadoPolizasCliente(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
         const
-            cantColumnas = 7;
+            cantColumnas = 6;
         var
             ventanaActual : infoVentana;
             menuActual : registroMenu;
@@ -57,9 +57,8 @@ implementation
             poliza : datosPoliza;
             teclaPresionada : tecla;
             dni : tDNI;
-            AyN : tApellidoYNombres;
             i, seleccionActual : integer;
-            tempString, tempString2, cobertura : String;
+            tempString : String;
             year1, year2, month1, month2, day1, day2 : String[4];
             stop, encontrado : Boolean;
         begin
@@ -103,18 +102,16 @@ implementation
                 else
                 begin
                     dni := cliente.DNI;
-                    AyN := cliente.apellidoYNombres;
                     i := 0;
                     cargarArbolPolizas(arbolPolizas, archivoPolizas);
                     inicializarTabla(regT, cantColumnas);
                     encabezadoTabla(regT, 'Listado de polizas de ' + tempString);
                     cargarTitulo(regT, 0,'Número de Póliza');
                     cargarTitulo(regT, 1,'Cobertura');
-                    cargarTitulo(regT, 2,'Marca y Modelo');
-                    cargarTitulo(regT, 3,'Año Vehículo');
-                    cargarTitulo(regT, 4,'Vigencia');
-                    cargarTitulo(regT, 5,'Suma asegurada');
-                    cargarTitulo(regT, 6,'Valor de Cuota');
+                    cargarTitulo(regT, 2,'Vehículo');
+                    cargarTitulo(regT, 3,'Vigencia');
+                    cargarTitulo(regT, 4,'Suma asegurada');
+                    cargarTitulo(regT, 5,'Valor de Cuota');
 
                     iniciarRecorridoArbolPolizas(arbolPolizas);
                     poliza := obtenerPolizaActualArbolPolizas(arbolPolizas);
@@ -124,13 +121,9 @@ implementation
 
                         if dni = poliza.DNI then
                         begin
-                            Str(poliza.yearVehicle, year1);
-                            cobertura := coberturaAString(poliza.cobertura);
-
                             cargarEnCelda(regT, i, 0, poliza.numPol);
-                            cargarEnCelda(regT, i, 1, cobertura);
-                            cargarEnCelda(regT, i, 2, aplicarMayus(poliza.marca) + ' ' + aplicarMayus(poliza.modelo));
-                            cargarEnCelda(regT, i, 3, year1);
+                            cargarEnCelda(regT, i, 1, coberturaAString(poliza.cobertura));
+                            cargarEnCelda(regT, i, 2, aplicarMayus(poliza.marca) + ' ' + aplicarMayus(poliza.modelo) + ' ' + integerToString(poliza.yearVehicle));
 
                             day1 := numeroAStringAcotado(poliza.fecha.vigenciaDesde.D,2);
                             month1 := numeroAStringAcotado(poliza.fecha.vigenciaDesde.M,2);
@@ -139,13 +132,10 @@ implementation
                             month2 := numeroAStringAcotado(poliza.fecha.vigenciaHasta.M,2);
                             year2 := numeroAStringAcotado(poliza.fecha.vigenciaHasta.A,2);
 
-                            cargarEnCelda(regT, i, 4, day1 + '/' + month1 + '/' + year1 + ' - ' + day2 + '/' + month2 + '/' + year2);
+                            cargarEnCelda(regT, i, 3, day1 + '/' + month1 + '/' + year1 + ' - ' + day2 + '/' + month2 + '/' + year2);
 
-                            tempString2 := realAStringRedondeado(poliza.sumaAsegurada,2);
-                            cargarEnCelda(regT, i, 5, '$' + tempString2);
-
-                            tempString2 := realAStringRedondeado(poliza.valorCuota,2);
-                            cargarEnCelda(regT, i, 6, '$' + tempString2);
+                            cargarEnCelda(regT, i, 4, '$' + realAStringRedondeado(poliza.sumaAsegurada,2));
+                            cargarEnCelda(regT, i, 5, '$' + realAStringRedondeado(poliza.valorCuota,2));
                             
                             Inc(i);
                         end;
@@ -203,7 +193,80 @@ implementation
         end;
 
         procedure consultaPorPatente(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);
-        begin 
+        const
+            cantColumnas = 7;
+        var
+            ventanaActual : infoVentana;
+            menuActual : registroMenu;
+            cliente : datosCliente;
+            poliza : datosPoliza;
+            teclaPresionada : tecla;
+            seleccionActual : integer;
+            patenteIngresada : String;
+            stop, encontrado : Boolean;
+        begin
+            ClrScr;
+            patenteIngresada := '';
+            inicializarCliente(cliente, '');
+            stop := false;
+            encontrado := false;
+            dibujarEscape(false);
+            ventanaActual := dibujarVentana('Listado de Pólizas', 24, 1, 0, 0);
+            repeat
+                escribirEnVentana(ventanaActual, 'Patente: ' + patenteIngresada + ' ');
+                GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
+
+                teclaPresionada := numero;
+                leerSoloTexto(patenteIngresada, 7, teclaPresionada);
+
+                if teclaPresionada = escape then
+                    stop := true;
+
+                if (teclaPresionada = enter) and esPatente(patenteIngresada) then
+                    stop := true;
+            until stop;
+
+            if teclaPresionada <> escape then
+            begin
+                patenteIngresada := UpCase(patenteIngresada);
+
+                cargarAArbolPolizasOrdPatente(arbolPolizas, archivoPolizas);
+                
+                obtenerPolizaArbolPolizasOrdPatente(arbolPolizas, patenteIngresada, poliza, encontrado);
+
+                if not encontrado then
+                begin
+                    ClrScr;
+                    inicializarMenu(menuActual);
+                    agregarOpcion(menuActual, 'Salir');
+                    seleccionActual := 1;
+                    menuHorizontal('La patente ' + patenteIngresada  + ' no esta registrada', menuActual, seleccionActual, 30, 1, 0, 0);
+                end
+                else
+                begin
+                    cargarArbolClientesOrdDNI(arbolClientes, archivoClientes);
+                    obtenerClienteDeArbolOrdDNI(arbolClientes, poliza.DNI, cliente, encontrado);
+
+                    ClrScr;
+
+                    ventanaActual := dibujarVentana('Listado de Pólizas', 50, 7, 0, 0);
+                    escribirEnVentana(ventanaActual, 'N° Poliza: ' + poliza.numPol);
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Cliente: ' + cliente.apellidoYNombres);
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Vehículo: ' + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Patente: ' + poliza.patente);
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Suma asegurada: ' + realAStringRedondeado(poliza.sumaAsegurada, 2));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Valor cuota: ' + realAStringRedondeado(poliza.valorCuota, 2));
+                    avanzarCursorVentana(ventanaActual);
+                    escribirEnVentana(ventanaActual, 'Tipo de cobertura: ' + coberturaAString(poliza.cobertura));
+
+                    ReadKey;
+                end;
+            end; 
         end;
 
         procedure generarArchivo(var archivoClientes : tArchivoClientes; var archivoPolizas : tArchivoPolizas; var arbolClientes : tArbolClientes; var arbolPolizas : tArbolPolizas);

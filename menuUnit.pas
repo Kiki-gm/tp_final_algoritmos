@@ -1,5 +1,5 @@
 unit menuUnit;
-{$codePage UTF-8}
+{$codepage UTF8}
 
 interface
 

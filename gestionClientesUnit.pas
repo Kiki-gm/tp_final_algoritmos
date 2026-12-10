@@ -20,7 +20,7 @@ implementation
         teclaPresionada : tecla;
         seleccionActual, indiceCliente : Integer;
         cliente : datosCliente;
-        registrado, stop : Boolean;
+        registrado, stop, hayErrorDni : Boolean;
         a,m,d,wD : Word;
 
         type
@@ -33,6 +33,7 @@ implementation
                 ventana       : infoVentana; 
                 seleccion     : 1..7;
                 editandoTexto : Boolean;
+                hayError      : Boolean;
                 textoTemp     : String;
                 campoFecha    : 0..3; 
                 completados   : tCompletados;
@@ -85,6 +86,38 @@ implementation
             end;
         end;
 
+        { Linea de mensaje en la parte inferior de la ventana (misma que usa gestionPolizasUnit). }
+        procedure escribirMensajeInferior(ventana : infoVentana; msg : String; color : Byte);
+        var
+            v : infoVentana;
+            anchoInterno : Integer;
+        begin
+            anchoInterno := Integer(ventana.bottomRight.x) - Integer(ventana.topLeft.x) - 3;
+            if anchoInterno < 1 then
+                Exit;
+
+            v := ventana;
+            v.cursor.x := ventana.topLeft.x + 2;
+            v.cursor.y := ventana.bottomRight.y - 1;
+            limpiarLineaEnVentana(v);
+            if Length(msg) > 0 then
+                escribirSeguido(v, Copy(msg, 1, anchoInterno), color);
+            TextColor(White);
+        end;
+
+        procedure limpiarError(var form : registroFormulario);
+        begin
+            escribirMensajeInferior(form.ventana, '', White);
+            form.hayError := false;
+        end;
+
+        procedure mostrarError(var form : registroFormulario; const msg : String);
+        begin
+            escribirMensajeInferior(form.ventana, msg, LightRed);
+            form.hayError := true;
+            ReadKey;
+        end;
+
         function moverSeleccion(sel, delta : Integer) : Integer;
         begin
             repeat
@@ -117,6 +150,7 @@ implementation
             else
                 form.seleccion := 1;
             form.editandoTexto := false;
+            form.hayError := false;
             form.textoTemp := '';
             form.campoFecha := 0;
             for i := 1 to 5 do
@@ -259,7 +293,7 @@ implementation
                 modoEditar: titulo := 'Modificacion de Cliente con DNI: ' + cliente.DNI;
             end;
 
-            form.ventana := dibujarVentana(titulo, 55, 7, 0, 0);
+            form.ventana := dibujarVentana(titulo, 62, 7, 0, 0);
 
             for i := 1 to 7 do
                 dibujarFila(cliente, form, i);
@@ -280,9 +314,7 @@ implementation
             k : tecla;
             copia : datosCliente;
             error : String;
-            menuError : registroMenu;
             inputValido : Boolean;
-            seleccionError : Integer;
             campo : Integer;
             max : Word;
         begin
@@ -299,6 +331,8 @@ implementation
             repeat
                 dibujarFila(cliente, form, campo);
                 k := texto;
+                if form.hayError then
+                    limpiarError(form);
                 if campo = 4 then
                     leerSoloNumeros(form.textoTemp, max, k)
                 else
@@ -321,14 +355,7 @@ implementation
                         confirmado := true;
                     end
                     else
-                    begin
-                        inicializarMenu(menuError);
-                        agregarOpcion(menuError, 'Presione enter para continuar');
-                        seleccionError := 1;
-
-                        menuVertical('Error: ' + error, menuError, seleccionError, 0, 11);
-                        limpiarConsolaEn(menuError.ventana);
-                    end;
+                        mostrarError(form, error);
                 end;
             until confirmado or (k = escape);
 
@@ -434,6 +461,8 @@ implementation
 
             repeat
                 k := leerTecla;
+                if form.hayError then
+                    limpiarError(form);
 
                 case k of
                     arriba: moverFila(cliente, form, -1);
@@ -527,6 +556,8 @@ implementation
 
             repeat
                 k := leerTecla;
+                if form.hayError then
+                    limpiarError(form);
 
                 case k of
                     arriba: moverFila(cliente, form, -1);
@@ -572,7 +603,8 @@ implementation
         tempString := '';
         stop := false;
         dibujarEscape(false);
-        ventanaActual := dibujarVentana('Gestion de clientes', 24, 1, 0, 0);
+        ventanaActual := dibujarVentana('Gestion de clientes', 40, 1, 0, 0);
+        hayErrorDni := false;
         repeat
             escribirEnVentana(ventanaActual, 'DNI: ' + tempString + ' ');
             GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
@@ -580,11 +612,25 @@ implementation
             teclaPresionada := numero;
             leerSoloNumeros(tempString, 8, teclaPresionada);
 
+            if hayErrorDni then
+            begin
+                escribirMensajeInferior(ventanaActual, '', White);
+                hayErrorDni := false;
+            end;
+
             if teclaPresionada = escape then
                 stop := true;
 
-            if (teclaPresionada = enter) and esDNI(tempString) then
-                stop := true;
+            if teclaPresionada = enter then
+            begin
+                if esDNI(tempString) then
+                    stop := true
+                else
+                begin
+                    escribirMensajeInferior(ventanaActual, 'DNI invalido: ingrese 7 u 8 digitos', LightRed);
+                    hayErrorDni := true;
+                end;
+            end;
         until stop;
 
         if teclaPresionada <> escape then

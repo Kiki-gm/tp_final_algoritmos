@@ -539,41 +539,47 @@ implementation
                                         begin
                                             if esDNI(form.textoTemp) then
                                             begin
-                                                dni := form.textoTemp;
+                                                dni := completarCeros(form.textoTemp);
                                                 form.completados[1] := true;
                                                 confirmado := true;
+                                            end
+                                            else
+                                            begin
+                                                form.completados[1] := false;
+                                                mostrarErrorBusqueda(form, 'DNI invalido: ingrese 7 u 8 digitos.');
                                             end;
                                         end
                                         else
                                         begin
+                                            form.textoTemp := UpCase(suprimirEspacios(form.textoTemp));
+                                            if not esPatente(form.textoTemp) then
                                             begin
-                                                form.textoTemp := UpCase(form.textoTemp);
-                                                if not esPatente(form.textoTemp) then
+                                                form.completados[2] := false;
+                                                mostrarErrorBusqueda(form, 'Formato de patente invalido.');
+                                            end
+                                            else
+                                            begin
+                                                cargarAArbolPolizasOrdPatente(arbolPolizas, archivoPolizas);
+                                                obtenerPolizaArbolPolizasOrdPatente(arbolPolizas, form.textoTemp, polizaExistente, existePatente);
+                                                if existePatente then
                                                 begin
-                                                    form.completados[2] := false;
-                                                    mostrarErrorBusqueda(form, 'Formato de patente invalido.');
-                                                end
-                                                else
-                                                begin
-                                                    cargarAArbolPolizasOrdPatente(arbolPolizas, archivoPolizas);
-                                                    obtenerPolizaArbolPolizasOrdPatente(arbolPolizas, form.textoTemp, polizaExistente, existePatente);
-                                                    if existePatente then
-                                                    begin
-                                                        if polizaExistente.DNI = completarCeros(dni) then
-                                                        begin
-                                                            patente := form.textoTemp;
-                                                            form.completados[2] := true;
-                                                            confirmado := true;
-                                                        end
-                                                        else
-                                                            mostrarErrorBusqueda(form, 'La patente ya existe con otro DNI (' + polizaExistente.DNI + ').');
-                                                    end
-                                                    else
+                                                    if polizaExistente.DNI = completarCeros(dni) then
                                                     begin
                                                         patente := form.textoTemp;
                                                         form.completados[2] := true;
                                                         confirmado := true;
+                                                    end
+                                                    else
+                                                    begin
+                                                        form.completados[2] := false;
+                                                        mostrarErrorBusqueda(form, 'La patente ya existe con otro DNI (' + polizaExistente.DNI + ').');
                                                     end;
+                                                end
+                                                else
+                                                begin
+                                                    patente := form.textoTemp;
+                                                    form.completados[2] := true;
+                                                    confirmado := true;
                                                 end;
                                             end;
                                         end;
@@ -769,7 +775,7 @@ implementation
                         case form.campoFecha of
                             1: begin Dec(d); if d < 1 then d := diasDelMes(m, a); end;
                             2: begin Dec(m); if m < 1 then m := 12; end;
-                            3: if a > aActual then Dec(a);
+                            3: if a > (aActual - 100) then Dec(a);
                         end;
                     end;
                 end;

@@ -251,11 +251,6 @@ implementation
 
                     ventanaActual := dibujarVentana('Poliza con patente: ' + patenteIngresada, 50, 10, 0, 0);
 
-                    {
-                     Declaramos explícitamente como shortString, porque sino Pascal patalea, confundiéndolo con un UnicodeString, 
-                     y provocando que escribirEnVentana vomite.
-                    }
-
                     escribirEnVentana(ventanaActual, ShortString('N° Poliza: ') + poliza.numPol);
 
                     avanzarCursorVentana(ventanaActual);
@@ -373,13 +368,6 @@ implementation
 
                     hora := integerToString(h) + '-' + integerToString(min) + '-' + integerToString(s);
 
-                    {
-                     Hay que crear el directorio si es que no existe, porque sino, a Pascal le da diarrea. 
-                     Si se crea el archivo archivoDeSalida, con output\ al inicio, pascal automáticamente busca
-                     un directorio con ese nombre. Si no existe, ocurrirá un error al hacer rewrite, puesto que 
-                     no se podrá encontrar. Por supuesto, hay muchos tipos de errores posibles, pero creo que 
-                     ese el único que puede suceder en este caso, por lo que debería andar bien.
-                    }
                     Assign(archivoDeSalida, ShortString('output\') + poliza.patente + ShortString('_') + hora + ShortString('.txt'));
                     {$i-}
                     Rewrite(archivoDeSalida);
@@ -392,7 +380,6 @@ implementation
                         Rewrite(archivoDeSalida);
                     end;
 
-                    //Se cambian caracteres como 'ó' porque el TextFile no los reconoce y queda algo confuso
                     WriteLn(archivoDeSalida,  ShortString('Datos de poliza Nro ') + numPolIngresado);
                     WriteLn(archivoDeSalida,  ShortString('DNI: ') + poliza.DNI);
                     WriteLn(archivoDeSalida,  ShortString('Vehiculo: ') + poliza.marca + ' ' + poliza.modelo + ' ' + integerToString(poliza.yearVehicle));

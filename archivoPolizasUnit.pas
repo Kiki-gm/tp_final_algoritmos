@@ -53,9 +53,6 @@ implementation
         ultimaLineaArchivoPolizas := FileSize(f) - 1;
     end;
 
-    {Como sólo hay opción de baja lógica, no de eliminar, tiene sentido presumir
-     que el número de póliza corresponderá con su ubicación en el archivo una vez esta se añade.
-     Por lo tanto, lo único que queda es embellecerlo un poco para que tenga una longitud sensata.}
     function generarNumeroDePoliza(var arch : tArchivoPolizas; num : cardinal) : String;
     begin
         generarNumeroDePoliza := numeroConCeros(filesize(arch),32);
@@ -92,13 +89,15 @@ implementation
     begin
         found := False;
 
-        if (FileSize(arch) - 1) < stringToInteger(num) then
+        if ultimaLineaArchivoPolizas(arch) < stringToInteger(num) then
             found := False
-        else if (FileSize(arch) - 1) >= stringToInteger(num) then
-            seek(arch, stringToInteger(num));
-            read(arch, tempNum);
+        else if ultimaLineaArchivoPolizas(arch) >= stringToInteger(num) then
+        begin
+            Seek(arch, stringToInteger(num));
+            Read(arch, tempNum);
 
             if num = tempNum.numPol then //Necesariamente debería cumplirse, pero prefiero tener el condicional por estética :3
                 found := True;
         end;
+    end;
 end.

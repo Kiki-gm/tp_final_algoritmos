@@ -276,7 +276,7 @@ implementation
 
     procedure asegurarArbolPolizas(var a : tArbolPolizas; var arch : tArchivoPolizas);
     begin
-        if (a.orden <> ordenDNIyPat) and (a.size <> FileSize(arch)) then
+        if (a.orden <> ordenDNIyPat) or (a.size <> FileSize(arch)) then
             cargarArbolPolizas(a, arch);
     end;
 

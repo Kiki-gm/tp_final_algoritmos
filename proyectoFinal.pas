@@ -1,5 +1,6 @@
 program proyectoFinal;
-{$codePage UTF-8}
+{$codepage UTF8}
+
 uses menuUnit;
 
 begin

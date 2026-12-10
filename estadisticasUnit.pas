@@ -1,4 +1,5 @@
 unit estadisticasUnit;
+{$codepage UTF8}
 
 interface
     uses archivoClientesUnit, crt, listaEstadisticasUnit, archivoPolizasUnit, arbolClientesUnit, arbolPolizasUnit, tiposUnit, clientesUnit, polizasUnit, verificacionUnit, interfazDeUsuarioUnit;
@@ -7,8 +8,11 @@ interface
 
 implementation
 
-    procedure acumularEnListaEstadisticas(var l : tListaEst; clave : LongInt; etiqueta : String;
-                            deltaCant : LongInt; deltaMonto : Real);
+    const
+        minAFecha = 1900;
+        maxAFecha = 2100;
+
+    procedure acumularEnListaEstadisticas(var l : tListaEst; clave : LongInt; etiqueta : String; deltaCant : LongInt; deltaMonto : Real);
     var
         dato : tDatoEst;
         enc : Boolean;
@@ -64,47 +68,42 @@ implementation
         TextColor(White);
     end;
 
-    function parsearFecha(s : String; var f : tFecha) : Boolean;
+    procedure dibujarFilaFecha(v : infoVentana; d, m, a, campo : Integer);
     var
-        d, m, a, i : Integer;
-        ok : Boolean;
+        colorD, colorM, colorA : Byte;
     begin
-        ok := Length(s) = 8;
-        i := 1;
-        while ok and (i <= 8) do
-        begin
-            if (s[i] < '0') or (s[i] > '9') then
-                ok := false;
-            Inc(i);
-        end;
-        if ok then
-        begin
-            d := stringToInteger(Copy(s, 1, 2));
-            m := stringToInteger(Copy(s, 3, 2));
-            a := stringToInteger(Copy(s, 5, 4));
-            ok := (a >= 1900) and (a <= 2100) and (m >= 1) and (m <= 12);
-            if ok then
-                ok := (d >= 1) and (d <= diasDelMes(m, a));
-            if ok then
-            begin
-                f.A := Word(a);
-                f.M := m;
-                f.D := d;
-            end;
-        end;
-        parsearFecha := ok;
+        v.cursor.x := v.topLeft.x + 2;
+        v.cursor.y := v.topLeft.y + 4;
+        limpiarLineaEnVentana(v);
+
+        colorD := Cyan;
+        colorM := Cyan;
+        colorA := Cyan;
+        if campo = 1 then colorD := Yellow;
+        if campo = 2 then colorM := Yellow;
+        if campo = 3 then colorA := Yellow;
+
+        escribirSeguido(v, 'Fecha: ', White);
+        escribirSeguido(v, numeroConCeros(d, 2), colorD);
+        escribirSeguido(v, '/', Cyan);
+        escribirSeguido(v, numeroConCeros(m, 2), colorM);
+        escribirSeguido(v, '/', Cyan);
+        escribirSeguido(v, numeroConCeros(a, 4), colorA);
+        TextColor(White);
+        GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
     end;
 
-    procedure leerFechaVentana(titulo : String; var f : tFecha; var cancelado : Boolean);
+    procedure leerFechaVentana(titulo : String; var f : tFecha; minimo : tFecha; usarMinimo : Boolean; var cancelado : Boolean);
     var
         v : infoVentana;
-        s : String;
         k : tecla;
-        listo : Boolean;
+        candidata : tFecha;
+        d, m, a, campo : Integer;
+        listo, hayError : Boolean;
     begin
         ClrScr;
         dibujarEscape(false);
-        v := dibujarVentana(titulo, 46, 2, 0, 0);
+        v := dibujarVentana(titulo, 40, 1, 0, 0);
         cancelado := false;
         if v.topLeft.x = 0 then
         begin
@@ -113,24 +112,65 @@ implementation
         end
         else
         begin
-            s := '';
+            d := f.D;
+            m := f.M;
+            a := f.A;
+            if a < minAFecha then a := minAFecha;
+            if a > maxAFecha then a := maxAFecha;
+            campo := 1;
             listo := false;
+            hayError := false;
             repeat
-                escribirFila(v, 1, 'DDMMAAAA: ' + s + '_', White);
-                GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
-                k := texto;
-                leerSoloNumeros(s, 8, k);
-                if k = escape then
+                if d > diasDelMes(m, a) then
+                    d := diasDelMes(m, a);
+                dibujarFilaFecha(v, d, m, a, campo);
+                k := leerTecla;
+                if hayError then
                 begin
-                    cancelado := true;
-                    listo := true;
-                end
-                else if k = enter then
-                begin
-                    if parsearFecha(s, f) then
-                        listo := true
-                    else
-                        escribirFila(v, 2, 'Fecha invalida. Ingrese 8 digitos.', LightRed);
+                    escribirFila(v, 2, '', White);
+                    hayError := false;
+                end;
+
+                case k of
+                    izquierda:
+                        if campo > 1 then Dec(campo);
+                    derecha:
+                        if campo < 3 then Inc(campo);
+                    arriba:
+                        case campo of
+                            1: begin Inc(d); if d > diasDelMes(m, a) then d := 1; end;
+                            2: begin Inc(m); if m > 12 then m := 1; end;
+                            3: if a < maxAFecha then Inc(a);
+                        end;
+                    abajo:
+                        case campo of
+                            1: begin Dec(d); if d < 1 then d := diasDelMes(m, a); end;
+                            2: begin Dec(m); if m < 1 then m := 12; end;
+                            3: if a > minAFecha then Dec(a);
+                        end;
+                    escape:
+                    begin
+                        cancelado := true;
+                        listo := true;
+                    end;
+                    enter:
+                    begin
+                        if d > diasDelMes(m, a) then
+                            d := diasDelMes(m, a);
+                        candidata.D := d;
+                        candidata.M := m;
+                        candidata.A := a;
+                        if usarMinimo and (fechaAClave(candidata) < fechaAClave(minimo)) then
+                        begin
+                            escribirFila(v, 2, 'Hasta no puede ser anterior a Desde', LightRed);
+                            hayError := true;
+                        end
+                        else
+                        begin
+                            f := candidata;
+                            listo := true;
+                        end;
+                    end;
                 end;
             until listo;
         end;
@@ -138,111 +178,137 @@ implementation
     end;
 
     procedure pedirRangoFechas(var desde, hasta : tFecha; var cancelado : Boolean);
-    var
-        valido : Boolean;
     begin
-        valido := false;
-        repeat
-            leerFechaVentana('Fecha Desde (Vigencia)', desde, cancelado);
-            if cancelado then
-                valido := true
-            else
-            begin
-                leerFechaVentana('Fecha Hasta (Vigencia)', hasta, cancelado);
-                if cancelado then
-                    valido := true
-                else if fechaAClave(hasta) < fechaAClave(desde) then
-                    mostrarAviso('Fecha Hasta debe ser >= Desde.')
-                else
-                    valido := true;
-            end;
-        until valido;
+        desde := fechaActual;
+        leerFechaVentana('Fecha Desde (Vigencia)', desde, desde, false, cancelado);
+        if not cancelado then
+        begin
+            hasta := desde;
+            leerFechaVentana('Fecha Hasta (Vigencia)', hasta, desde, true, cancelado);
+        end;
     end;
 
-    procedure mostrarVentanaLista(titulo, colEtiqueta, pie1, pie2 : String;
-                                var l : tListaEst; totalCant : LongInt;
-                                totalMonto : Real; mostrarMontos : Boolean);
-    var
-        v : infoVentana;
-        dato : tDatoEst;
-        pagina, totalPaginas, fila, i : Integer;
-        pct : Real;
-        k : tecla;
-        linea, totStr, pagTxt, txtPie1, txtPie2 : String;
+    function porcentaje(parte, total : Real) : Real;
+    begin
+        if total > 0.0 then
+            porcentaje := (parte * 100.0) / total
+        else
+            porcentaje := 0.0;
+    end;
+
+    function textoPorcentaje(parte, total : Real) : String;
+    begin
+        textoPorcentaje := realToString(porcentaje(parte, total)) + '%';
+    end;
+
+    procedure abrirVentanaEstadistica(titulo : String; ancho, filas : Word; var v : infoVentana; var ok : Boolean);
     begin
         ClrScr;
         dibujarEscape(false);
-        v := dibujarVentana(titulo, 64, 12, 0, 0);
-        if v.topLeft.x = 0 then
-            mostrarAviso('Terminal pequena. Agrande la ventana.')
-        else
-        begin
-            totalPaginas := (Integer(dimensionListaEstadisticas(l)) + 7) div 8;
-            if totalPaginas < 1 then totalPaginas := 1;
-            pagina := 1;
+        v := dibujarVentana(titulo, ancho, filas, 0, 0);
+        ok := v.topLeft.x <> 0;
+        if not ok then
+            mostrarAviso('Terminal pequena. Agrande la ventana.');
+    end;
 
+    procedure esperarSalida;
+    var
+        k : tecla;
+    begin
+        GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
+        repeat
+            k := leerTecla;
+        until (k = escape) or (k = enter);
+        ClrScr;
+    end;
+
+    { Ventana D1 }
+    procedure ventanaCoberturas(var l : tListaEst; total : LongInt; desde, hasta : tFecha);
+    var
+        v : infoVentana;
+        dato : tDatoEst;
+        n, fila : Integer;
+        ok : Boolean;
+    begin
+        n := Integer(dimensionListaEstadisticas(l));
+        abrirVentanaEstadistica('Polizas emitidas por cobertura', 54, 1 + n + 1 + 1, v, ok);
+        if ok then
+        begin
+            escribirFila(v, 1, ajustarAnchoString('Cobertura', 32) + ajustarAnchoString('Cant.', 8) + 'Porcentaje', LightBlue);
+            fila := 2;
+            primeroListaEstadisticas(l);
+            while not finListaEstadisticas(l) do
+            begin
+                recuperarListaEstadisticas(l, dato);
+                escribirFila(v, fila, ajustarAnchoString(dato.etiqueta, 32) +
+                             ajustarAnchoString(integerToString(dato.cantidad), 8) +
+                             textoPorcentaje(dato.cantidad, total), White);
+                Inc(fila);
+                siguienteListaEstadisticas(l);
+            end;
+            escribirFila(v, fila, ajustarAnchoString('TOTAL', 32) + ajustarAnchoString(integerToString(total), 8) +
+                         textoPorcentaje(total, total), LightGreen);
+            escribirFila(v, fila + 1, 'Periodo: ' + fechaAStr(desde) + ' al ' + fechaAStr(hasta), Cyan);
+            esperarSalida;
+        end;
+    end;
+
+    { Ventana D2 }
+    procedure ventanaA(var l : tListaEst; total : LongInt);
+    var
+        v : infoVentana;
+        dato : tDatoEst;
+        n, filasPag, totalPaginas, pagina, fila, i, filas : Integer;
+        k : tecla;
+        ok, hayPaginas : Boolean;
+    begin
+        n := Integer(dimensionListaEstadisticas(l));
+        filasPag := n;
+        if filasPag > 8 then filasPag := 8;
+        if filasPag < 1 then filasPag := 1;
+        totalPaginas := (n + filasPag - 1) div filasPag;
+        if totalPaginas < 1 then totalPaginas := 1;
+        hayPaginas := totalPaginas > 1;
+
+        filas := 1 + filasPag + 1;
+        if hayPaginas then Inc(filas);
+
+        abrirVentanaEstadistica('Cartera vigente por año', 40, filas, v, ok);
+        if ok then
+        begin
+            pagina := 1;
             repeat
-                if mostrarMontos then
-                    escribirFila(v, 1, ajustarAnchoString(colEtiqueta, 32) + ajustarAnchoString('Vig.', 7) +
-                                    ajustarAnchoString('Recaud./mes', 14) + '% Ing', LightBlue)
-                else
-                    escribirFila(v, 1, ajustarAnchoString(colEtiqueta, 34) + ajustarAnchoString('Cant.', 10) + 'Porcentaje', LightBlue);
+                escribirFila(v, 1, ajustarAnchoString('Año vehiculo', 14) + ajustarAnchoString('Cant.', 8) + 'Porcentaje', LightBlue);
 
                 primeroListaEstadisticas(l);
-                for i := 1 to (pagina - 1) * 8 do
+                for i := 1 to (pagina - 1) * filasPag do
                     siguienteListaEstadisticas(l);
 
                 fila := 2;
-                while (fila <= 9) and (not finListaEstadisticas(l)) do
+                while (fila <= filasPag + 1) and (not finListaEstadisticas(l)) do
                 begin
                     recuperarListaEstadisticas(l, dato);
-                    if mostrarMontos then
-                    begin
-                        if totalMonto > 0.0 then pct := (dato.monto * 100.0) / totalMonto else pct := 0.0;
-                        linea := ajustarAnchoString(dato.etiqueta, 32) + ajustarAnchoString(integerToString(dato.cantidad), 7) +
-                                ajustarAnchoString('$' + realToString(dato.monto), 14) + realToString(pct) + '%';
-                    end
-                    else
-                    begin
-                        if totalCant > 0 then pct := (dato.cantidad * 100.0) / totalCant else pct := 0.0;
-                        linea := ajustarAnchoString(dato.etiqueta, 34) + ajustarAnchoString(integerToString(dato.cantidad), 10) + realToString(pct) + '%';
-                    end;
-                    escribirFila(v, fila, linea, White);
+                    escribirFila(v, fila, ajustarAnchoString(dato.etiqueta, 14) +
+                                 ajustarAnchoString(integerToString(dato.cantidad), 8) +
+                                 textoPorcentaje(dato.cantidad, total), White);
                     Inc(fila);
                     siguienteListaEstadisticas(l);
                 end;
-                while fila <= 9 do
+                while fila <= filasPag + 1 do
                 begin
                     escribirFila(v, fila, '', White);
                     Inc(fila);
                 end;
 
-                if mostrarMontos then
-                    escribirFila(v, 10, ajustarAnchoString('TOTAL', 32) + ajustarAnchoString(integerToString(totalCant), 7) +
-                                        ajustarAnchoString('$' + realToString(totalMonto), 14) + '100.00%', LightGreen)
-                else
-                begin
-                    if totalCant > 0 then totStr := '100.00%' else totStr := '0.00%';
-                    escribirFila(v, 10, ajustarAnchoString('TOTAL', 34) + ajustarAnchoString(integerToString(totalCant), 10) + totStr, LightGreen);
-                end;
+                escribirFila(v, filasPag + 2, ajustarAnchoString('TOTAL', 14) + ajustarAnchoString(integerToString(total), 8) +
+                             textoPorcentaje(total, total), LightGreen);
+                if hayPaginas then
+                    escribirFila(v, filasPag + 3, 'Pagina ' + integerToString(pagina) + '/' +
+                                 integerToString(totalPaginas) + ' (<- ->)', LightGray);
 
-                pagTxt := 'Pagina ' + integerToString(pagina) + '/' + integerToString(totalPaginas) + ' (<- ->)';
-                if pie1 = '' then
-                begin
-                    if totalPaginas > 1 then txtPie1 := pagTxt else txtPie1 := '';
-                    txtPie2 := pie2;
-                end
-                else
-                begin
-                    txtPie1 := pie1;
-                    if totalPaginas > 1 then txtPie2 := pagTxt + ' ' + pie2 else txtPie2 := pie2;
-                end;
-                escribirFila(v, 11, txtPie1, Cyan);
-                escribirFila(v, 12, txtPie2, LightGray);
                 GotoXY(dimensionesDeTerminal.x, dimensionesDeTerminal.y);
-
                 k := leerTecla;
-                if totalPaginas > 1 then
+                if hayPaginas then
                 begin
                     if k = izquierda then
                         if pagina > 1 then Dec(pagina) else pagina := totalPaginas
@@ -250,8 +316,79 @@ implementation
                         if pagina < totalPaginas then Inc(pagina) else pagina := 1;
                 end;
             until (k = escape) or (k = enter);
+            ClrScr;
         end;
-        ClrScr;
+    end;
+
+    { Ventana D3 }
+    procedure ventanaEdades(var l : tListaEst; totalAct, totalReg : LongInt);
+    var
+        v : infoVentana;
+        dato : tDatoEst;
+        n, fila : Integer;
+        ok : Boolean;
+    begin
+        n := Integer(dimensionListaEstadisticas(l));
+        abrirVentanaEstadistica('Cartera por edad de clientes', 46, 1 + n + 1 + 1, v, ok);
+        if ok then
+        begin
+            escribirFila(v, 1, ajustarAnchoString('Rango de edad', 22) + ajustarAnchoString('Cant.', 8) + 'Porcentaje', LightBlue);
+            fila := 2;
+            primeroListaEstadisticas(l);
+            while not finListaEstadisticas(l) do
+            begin
+                recuperarListaEstadisticas(l, dato);
+                escribirFila(v, fila, ajustarAnchoString(dato.etiqueta, 22) +
+                             ajustarAnchoString(integerToString(dato.cantidad), 8) +
+                             textoPorcentaje(dato.cantidad, totalAct), White);
+                Inc(fila);
+                siguienteListaEstadisticas(l);
+            end;
+            escribirFila(v, fila, ajustarAnchoString('TOTAL ACTIVOS', 22) + ajustarAnchoString(integerToString(totalAct), 8) +
+                         textoPorcentaje(totalAct, totalAct), LightGreen);
+            escribirFila(v, fila + 1, 'Registrados totales: ' + integerToString(totalReg), Cyan);
+            esperarSalida;
+        end;
+    end;
+
+    { Ventana D4 }
+    procedure ventanaRecaudacion(var l : tListaEst; total : LongInt; totalMonto : Real;
+                                 porVencer30, vencidas : LongInt);
+    var
+        v : infoVentana;
+        dato : tDatoEst;
+        n, fila : Integer;
+        ok : Boolean;
+        colorVenc, colorVencidas : Byte;
+    begin
+        n := Integer(dimensionListaEstadisticas(l));
+        abrirVentanaEstadistica('Recaudacion mensual y vencimientos', 64, 1 + n + 1 + 3, v, ok);
+        if ok then
+        begin
+            escribirFila(v, 1, ajustarAnchoString('Cobertura', 32) + ajustarAnchoString('Vig.', 7) +
+                         ajustarAnchoString('Recaud./mes', 14) + '% Ing', LightBlue);
+            fila := 2;
+            primeroListaEstadisticas(l);
+            while not finListaEstadisticas(l) do
+            begin
+                recuperarListaEstadisticas(l, dato);
+                escribirFila(v, fila, ajustarAnchoString(dato.etiqueta, 32) +
+                             ajustarAnchoString(integerToString(dato.cantidad), 7) +
+                             ajustarAnchoString('$' + realToString(dato.monto), 14) +
+                             textoPorcentaje(dato.monto, totalMonto), White);
+                Inc(fila);
+                siguienteListaEstadisticas(l);
+            end;
+            escribirFila(v, fila, ajustarAnchoString('TOTAL', 32) + ajustarAnchoString(integerToString(total), 7) +
+                         ajustarAnchoString('$' + realToString(totalMonto), 14) + '100.00%', LightGreen);
+
+            if porVencer30 > 0 then colorVenc := Yellow else colorVenc := White;
+            if vencidas > 0 then colorVencidas := LightRed else colorVencidas := White;
+            escribirFila(v, fila + 1, 'Promedio por poliza: $' + realToString(totalMonto / total), Cyan);
+            escribirFila(v, fila + 2, 'Vencen en 30 dias: ' + integerToString(porVencer30), colorVenc);
+            escribirFila(v, fila + 3, 'Vencidas: ' + integerToString(vencidas), colorVencidas);
+            esperarSalida;
+        end;
     end;
 
     { D1: Cuenta polizas emitidas por cobertura entre dos fechas y las muestra en ventana. }
@@ -281,15 +418,13 @@ implementation
                     Inc(total);
                 end;
             end;
-            mostrarVentanaLista('Polizas emitidas por cobertura', 'Cobertura',
-                                'Periodo: ' + fechaAStr(desde) + ' al ' + fechaAStr(hasta),
-                                '', l, total, 0.0, false);
+            ventanaCoberturas(l, total, desde, hasta);
             liberarListaEstadisticas(l);
         end;
     end;
 
     { D2: Calcula el porcentaje de cartera vigente por año de fabricacion del vehiculo. }
-    procedure estadisticaAnios(var fPol : tArchivoPolizas);
+    procedure estadisticaA(var fPol : tArchivoPolizas);
     var
         l : tListaEst;
         i : Integer;
@@ -313,7 +448,7 @@ implementation
             mostrarAviso('No hay polizas vigentes registradas.');
         end
         else
-            mostrarVentanaLista('Cartera vigente por año', 'año vehiculo', '', '', l, total, 0.0, false);
+            ventanaA(l, total);
         liberarListaEstadisticas(l);
     end;
 
@@ -326,11 +461,11 @@ implementation
         c : datosCliente;
     begin
         crearListaEstadisticas(l);
-        acumularEnListaEstadisticas(l, 1, 'Menores de 30 anios', 0, 0.0);
-        acumularEnListaEstadisticas(l, 2, 'De 30 a 39 anios', 0, 0.0);
-        acumularEnListaEstadisticas(l, 3, 'De 40 a 49 anios', 0, 0.0);
-        acumularEnListaEstadisticas(l, 4, 'De 50 a 59 anios', 0, 0.0);
-        acumularEnListaEstadisticas(l, 5, '60 anios o mas', 0, 0.0);
+        acumularEnListaEstadisticas(l, 1, 'Menores de 30 años', 0, 0.0);
+        acumularEnListaEstadisticas(l, 2, 'De 30 a 39 años', 0, 0.0);
+        acumularEnListaEstadisticas(l, 3, 'De 40 a 49 años', 0, 0.0);
+        acumularEnListaEstadisticas(l, 4, 'De 50 a 59 años', 0, 0.0);
+        acumularEnListaEstadisticas(l, 5, '60 años o mas', 0, 0.0);
 
         totalAct := 0;
         totalReg := 0;
@@ -356,9 +491,7 @@ implementation
             mostrarAviso('No hay clientes activos registrados.');
         end
         else
-            mostrarVentanaLista('Cartera por edad de clientes', 'Rango de edad',
-                                'Registrados totales: ' + integerToString(totalReg),
-                                '', l, totalAct, 0.0, false);
+            ventanaEdades(l, totalAct, totalReg);
         liberarListaEstadisticas(l);
     end;
 
@@ -401,10 +534,7 @@ implementation
             mostrarAviso('No hay polizas activas registradas.');
         end
         else
-            mostrarVentanaLista('Recaudacion mensual y vencimientos', 'Cobertura',
-                                'Prom: $' + realToString(totalMonto / total) + ' | Venc 30d: ' +
-                                integerToString(porVencer30) + ' | Vencidas: ' + integerToString(vencidas),
-                                l, total, totalMonto, true);
+            ventanaRecaudacion(l, total, totalMonto, porVencer30, vencidas);
         liberarListaEstadisticas(l);
     end;
 
@@ -417,7 +547,7 @@ implementation
         agregarOpcion(menu, 'Polizas emitidas por cobertura (entre fechas)');
         agregarOpcion(menu, 'Porcentaje de cartera por año del vehiculo');
         agregarOpcion(menu, 'Distribucion de cartera por edades de clientes');
-        agregarOpcion(menu, 'Recaudacion mensual estimada y vencimientos (Libre)');
+        agregarOpcion(menu, 'Recaudacion mensual estimada y vencimientos');
 
         seleccion := 1;
         repeat
@@ -425,7 +555,7 @@ implementation
             menuVertical('Menu Estadisticas', menu, seleccion, 0, 0);
             case seleccion of
                 1: estadisticaCoberturas(archivoPolizas);
-                2: estadisticaAnios(archivoPolizas);
+                2: estadisticaA(archivoPolizas);
                 3: estadisticaEdades(archivoClientes);
                 4: estadisticaRecaudacion(archivoPolizas);
             end;

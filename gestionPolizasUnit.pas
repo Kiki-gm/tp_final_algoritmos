@@ -15,6 +15,7 @@ implementation
     procedure gestionDePolizas(var fClientes : tArchivoClientes; var fPolizas : tArchivoPolizas; var aClientes : tArbolClientes; var aPolizas : tArbolPolizas);
     var
         menuActual : registroMenu;
+        auxWindInfo : infoVentana;
         dniStr, patenteStr : String;
         seleccionActual, indicePoliza, indiceCliente : Integer;
         cliente : datosCliente;
@@ -74,19 +75,19 @@ implementation
             limpio : String;
         begin
             anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
-            if anchoInterno < 1 then
-                Exit;
+            if anchoInterno >= 1 then
+            begin
+                limpio := '';
+                for i := 1 to anchoInterno do
+                    limpio := limpio + ' ';
 
-            limpio := '';
-            for i := 1 to anchoInterno do
-                limpio := limpio + ' ';
-
-            vMsg := formulario.ventana;
-            vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
-            vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
-            escribirSeguido(vMsg, limpio, White);
-            TextColor(White);
-            formulario.hayError := false;
+                vMsg := formulario.ventana;
+                vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+                vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+                escribirSeguido(vMsg, limpio, White);
+                TextColor(White);
+                formulario.hayError := false;  
+            end;
         end;
 
         procedure limpiarErrorBusqueda(var formulario : registroFormularioBusquedaPoliza);
@@ -681,7 +682,7 @@ implementation
             max : Word;
         begin
             campo := form.seleccion;
-            form.textoTemp := obtenerCampoPolizaTexto(poliza, campo); //actualmente, los datos extraidos no concuerdan con lo
+            form.textoTemp := obtenerCampoPolizaTexto(poliza, campo);
             form.editandoTexto := true;
 
             if campo = 1 then max := 20
@@ -852,7 +853,7 @@ implementation
             modificarPolizaEnArbol(aPolizas, poliza);
         end;
 
-        procedure menuFormularioPoliza(var fPol : tArchivoPolizas; modo : tModoFormularioPoliza; indiceRegistro : Integer; dni : tDNI; patente : tPatente; var poliza : datosPoliza; var registrado : Boolean);
+        procedure menuFormularioPoliza(var fPol : tArchivoPolizas; var dummyInfo : infoVentana; modo : tModoFormularioPoliza; indiceRegistro : Integer; dni : tDNI; patente : tPatente; var poliza : datosPoliza; var registrado : Boolean);
         var
             form : registroFormularioPoliza;
             polizaCopia : datosPoliza;
@@ -862,10 +863,11 @@ implementation
             i : Integer;
         begin
             registrado := false;
-
+    
             if (modo = modoEditarPoliza) and (not poliza.estado) then
             begin
-                errorMsg := 'No se puede editar poliza inactiva';
+                form.ventana := dummyInfo;
+                errorMsg := 'No se puede editar poliza inactiva'; //
                 mostrarError(form, errorMsg);
             end
             else
@@ -1046,7 +1048,7 @@ implementation
                         limpiarConsolaEn(menuOpciones.ventana);
 
                         case seleccionOpcion of
-                            1: menuFormularioPoliza(fPol, modoEditarPoliza, indiceRegistro, poliza.DNI, poliza.patente, poliza, polizaRegistrada);
+                            1: menuFormularioPoliza(fPol, form.ventana, modoEditarPoliza, indiceRegistro, poliza.DNI, poliza.patente, poliza, polizaRegistrada);
                             2:
                             begin
                                 inicializarMenu(menuConfirmacion);
@@ -1099,7 +1101,7 @@ implementation
                         cliente := buscarDatosCliente(fClientes, indiceCliente);
                         
                         if cliente.estado then
-                            menuFormularioPoliza(fPolizas, modoAltaPoliza, -1, dniStr, patenteStr, poliza, polizaRegistrada)
+                            menuFormularioPoliza(fPolizas, auxWindInfo, modoAltaPoliza, -1, dniStr, patenteStr, poliza, polizaRegistrada)
                         else
                         begin
                             ClrScr;

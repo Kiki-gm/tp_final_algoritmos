@@ -459,14 +459,25 @@ implementation
             ClrScr;
             dibujarFormularioCompleto(cliente, form);
 
+            if cliente.estado = False then
+                moverFila(cliente, form, 6);  
+
             repeat
                 k := leerTecla;
                 if form.hayError then
                     limpiarError(form);
 
                 case k of
-                    arriba: moverFila(cliente, form, -1);
-                    abajo:  moverFila(cliente, form, 1);
+                    arriba: 
+                        begin 
+                            if cliente.estado = True then
+                                moverFila(cliente, form, -1)
+                        end;
+                    abajo:  
+                        begin 
+                            if cliente.estado = True then
+                                moverFila(cliente, form, 1)
+                        end;
                     escape: salir := true;
                     enter:
                         case form.seleccion of

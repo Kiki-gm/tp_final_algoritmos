@@ -484,6 +484,7 @@ implementation
             salir := false;
 
             ClrScr;
+            Cursoroff;
             dibujarEscape(false);
             form.ventana := dibujarVentana('Gestion de Polizas - Ingreso', 55, 3, 0, 0);
 
@@ -597,6 +598,7 @@ implementation
                 end;
             until salir;
             ClrScr;
+            Cursoroff;
         end;
 
         procedure asignarCampoPolizaTexto(var poliza : datosPoliza; campo : Integer; valor : String);
@@ -885,6 +887,7 @@ implementation
 
                 salir := false;
                 ClrScr;
+                Cursoroff;
                 recalcularMontosPoliza(polizaCopia);
                 dibujarFormularioPolizaCompleto(polizaCopia, form);
 
@@ -1006,6 +1009,7 @@ implementation
                 until salir;
 
                 ClrScr;
+                Cursoroff;
             end;
         end;
 
@@ -1022,6 +1026,7 @@ implementation
             inicializarFormularioPoliza(form, modoVerPoliza);
             salir := false;
             ClrScr;
+            Cursoroff;
             dibujarFormularioPolizaCompleto(poliza, form);
 
             repeat
@@ -1067,11 +1072,13 @@ implementation
                         end;
                         
                         ClrScr;
+                        Cursoroff;
                         dibujarFormularioPolizaCompleto(poliza, form);
                     end;
                 end;
             until salir;
             ClrScr;
+            Cursoroff;
         end;
 
     begin
@@ -1100,6 +1107,7 @@ implementation
                         else
                         begin
                             ClrScr;
+                            Cursoroff;
                             inicializarMenu(menuActual);
                             agregarOpcion(menuActual, 'Aceptar');
                             seleccionActual := 1;
@@ -1109,6 +1117,7 @@ implementation
                     else
                     begin
                         ClrScr;
+                        Cursoroff;
                         inicializarMenu(menuActual);
                         agregarOpcion(menuActual, 'Aceptar');
                         seleccionActual := 1;

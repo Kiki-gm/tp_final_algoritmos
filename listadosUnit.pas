@@ -63,6 +63,7 @@ implementation
             stop, encontrado : Boolean;
         begin
             ClrScr;
+            Cursoroff;
             tempString := '';
             inicializarCliente(cliente, '');
             stop := false;
@@ -94,6 +95,7 @@ implementation
                 if not encontrado then
                 begin
                     ClrScr;
+                    Cursoroff;
                     inicializarMenu(menuActual);
                     agregarOpcion(menuActual, 'Salir');
                     seleccionActual := 1;
@@ -157,7 +159,7 @@ implementation
             i : integer;
             poliza : datosPoliza;
             cliente : datosCliente;
-            vehiculoA, cobertura : String;
+            cobertura : String;
         begin
             i := 0;
             cargarAArbolPolizasOrdFV(arbolPolizas, archivoPolizas);
@@ -166,7 +168,7 @@ implementation
             encabezadoTabla(regT, 'Listado de polizas');
             cargarTitulo(regT, 0, 'N° Poliza');
             cargarTitulo(regT, 1, 'Cliente');
-            cargarTitulo(regT, 2, 'Vehiculo');
+            cargarTitulo(regT, 2, 'Patente');
             cargarTitulo(regT, 3, 'Cobertura');
 
             iniciarRecorridoArbolPolizas(arbolPolizas);
@@ -178,8 +180,7 @@ implementation
                 cargarEnCelda(regT, i, 0, poliza.numPol);
                 cargarEnCelda(regT, i, 1, 'DNI: ' + poliza.DNI + ' - Nombre y Apellido: ' + cliente.apellidoYNombres);
 
-                vehiculoA := numeroAStringAcotado(poliza.yearVehicle, 4);
-                cargarEnCelda(regT, i, 2, poliza.marca + ' ' + poliza.modelo + ' ' + vehiculoA);
+                cargarEnCelda(regT, i, 2, poliza.patente);
                 
                 cobertura := coberturaAString(poliza.cobertura);
                 cargarEnCelda(regT, i, 3, cobertura);
@@ -206,6 +207,7 @@ implementation
             stop, encontrado : Boolean;
         begin
             ClrScr;
+            Cursoroff;
             patenteIngresada := '';
             inicializarCliente(cliente, '');
             stop := false;
@@ -237,6 +239,7 @@ implementation
                 if not encontrado then
                 begin
                     ClrScr;
+                    Cursoroff;
                     inicializarMenu(menuActual);
                     agregarOpcion(menuActual, 'Salir');
                     seleccionActual := 1;
@@ -248,6 +251,7 @@ implementation
                     obtenerClienteDeArbolOrdDNI(arbolClientes, poliza.DNI, cliente, encontrado);
 
                     ClrScr;
+                    Cursoroff;
 
                     ventanaActual := dibujarVentana('Poliza con patente: ' + patenteIngresada, 50, 10, 0, 0);
 
@@ -298,6 +302,7 @@ implementation
             a, mon, d, wD, h, min, s, mS, temp : Word;
         begin
             ClrScr;
+            Cursoroff;
             numPolIngresado := '';
             stop := false;
             encontrado := false;
@@ -326,6 +331,7 @@ implementation
                 if not encontrado then
                 begin
                     ClrScr;
+                    Cursoroff;
                     inicializarMenu(menuActual);
                     agregarOpcion(menuActual, 'Salir');
                     seleccionActual := 1;
@@ -334,6 +340,7 @@ implementation
                 else
                 begin
                     ClrScr;
+                    Cursoroff;
 
                     inicializarPoliza(poliza);
                     leerArchivoPolizas(archivoPolizas, stringToInteger(numPolIngresado), poliza);
@@ -415,6 +422,7 @@ implementation
 
         repeat
             ClrScr;
+            Cursoroff;
             seleccion := 1;
             menuVertical('Menu listados', menuListados, seleccion, 0, 0);
 

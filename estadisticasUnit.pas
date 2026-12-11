@@ -102,6 +102,7 @@ implementation
         listo, hayError : Boolean;
     begin
         ClrScr;
+        Cursoroff;
         dibujarEscape(false);
         v := dibujarVentana(titulo, 40, 1, 0, 0);
         cancelado := false;
@@ -175,6 +176,7 @@ implementation
             until listo;
         end;
         ClrScr;
+        Cursoroff;
     end;
 
     procedure pedirRangoFechas(var desde, hasta : tFecha; var cancelado : Boolean);
@@ -204,6 +206,7 @@ implementation
     procedure abrirVentanaEstadistica(titulo : String; ancho, filas : Word; var v : infoVentana; var ok : Boolean);
     begin
         ClrScr;
+        Cursoroff;
         dibujarEscape(false);
         v := dibujarVentana(titulo, ancho, filas, 0, 0);
         ok := v.topLeft.x <> 0;
@@ -220,6 +223,7 @@ implementation
             k := leerTecla;
         until (k = escape) or (k = enter);
         ClrScr;
+        Cursoroff;
     end;
 
     { Ventana D1 }
@@ -317,6 +321,7 @@ implementation
                 end;
             until (k = escape) or (k = enter);
             ClrScr;
+            Cursoroff;
         end;
     end;
 
@@ -445,6 +450,7 @@ implementation
         if total = 0 then
         begin
             ClrScr;
+            Cursoroff;
             mostrarAviso('No hay polizas vigentes registradas.');
         end
         else
@@ -488,6 +494,7 @@ implementation
         if totalAct = 0 then
         begin
             ClrScr;
+            Cursoroff;
             mostrarAviso('No hay clientes activos registrados.');
         end
         else
@@ -531,6 +538,7 @@ implementation
         if total = 0 then
         begin
             ClrScr;
+            Cursoroff;
             mostrarAviso('No hay polizas activas registradas.');
         end
         else
@@ -552,6 +560,7 @@ implementation
         seleccion := 1;
         repeat
             ClrScr;
+            Cursoroff;
             menuVertical('Menu Estadisticas', menu, seleccion, 0, 0);
             case seleccion of
                 1: estadisticaCoberturas(archivoPolizas);
@@ -561,6 +570,7 @@ implementation
             end;
         until seleccion = -1;
         ClrScr;
+        Cursoroff;
     end;
 
 end.

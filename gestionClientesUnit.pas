@@ -457,6 +457,7 @@ implementation
             inicializarFormulario(form, modoEditar);
             salir := false;
             ClrScr;
+            Cursoroff;
             dibujarFormularioCompleto(cliente, form);
 
             if cliente.estado = False then
@@ -514,6 +515,7 @@ implementation
                                 end;
 
                                 ClrScr;
+                                Cursoroff;
                                 dibujarFormularioCompleto(cliente, form);
                             end;
                         end;
@@ -521,6 +523,7 @@ implementation
             until salir;
 
             ClrScr;
+            Cursoroff;
         end;
 
         procedure menuVisualizacionCliente(var f : tArchivoClientes; indiceRegistro : Integer; var cliente : datosCliente);
@@ -532,6 +535,7 @@ implementation
             inicializarFormulario(form, modoVer);
             salir := false;
             ClrScr;
+            Cursoroff;
             dibujarFormularioCompleto(cliente, form);
 
             repeat
@@ -543,12 +547,14 @@ implementation
                     begin
                         menuModificacionCliente(f, indiceRegistro, cliente);
                         ClrScr;
+                        Cursoroff;
                         dibujarFormularioCompleto(cliente, form);
                     end;
                 end;
             until salir;
 
             ClrScr;
+            Cursoroff;
         end;
 
         procedure menuAltaCliente(var f : tArchivoClientes; dni : tDNI; var registrado : Boolean);
@@ -563,6 +569,7 @@ implementation
             inicializarFormulario(form, modoAlta);
             salir := false;
             ClrScr;
+            Cursoroff;
             dibujarFormularioCompleto(cliente, form);
 
             repeat
@@ -605,12 +612,14 @@ implementation
             until salir;
 
             ClrScr;
+            Cursoroff;
         end;
 
     begin
         GetDate(a,m,d,wD);
         maxA := a - 18;
         ClrScr;
+        Cursoroff;
         tempString := '';
         stop := false;
         dibujarEscape(false);
@@ -654,6 +663,7 @@ implementation
             if indiceCliente = -1 then
             begin
                 ClrScr;
+                Cursoroff;
                 inicializarMenu(menuActual);
                 agregarOpcion(menuActual, 'Registrar');
                 agregarOpcion(menuActual, 'Salir');

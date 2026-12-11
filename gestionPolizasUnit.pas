@@ -97,19 +97,19 @@ implementation
             limpio : String;
         begin
             anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
-            if anchoInterno < 1 then
-                Exit;
+            if anchoInterno >= 1 then
+            begin
+                limpio := '';
+                for i := 1 to anchoInterno do
+                    limpio := limpio + ' ';
 
-            limpio := '';
-            for i := 1 to anchoInterno do
-                limpio := limpio + ' ';
-
-            vMsg := formulario.ventana;
-            vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
-            vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
-            escribirSeguido(vMsg, limpio, White);
-            TextColor(White);
-            formulario.hayError := false;
+                vMsg := formulario.ventana;
+                vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+                vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+                escribirSeguido(vMsg, limpio, White);
+                TextColor(White);
+                formulario.hayError := false;
+            end;
         end;
 
         procedure mostrarError(var formulario : registroFormularioPoliza; const msg : String);

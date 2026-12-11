@@ -93,16 +93,16 @@ implementation
             anchoInterno : Integer;
         begin
             anchoInterno := Integer(ventana.bottomRight.x) - Integer(ventana.topLeft.x) - 3;
-            if anchoInterno < 1 then
-                Exit;
-
-            v := ventana;
-            v.cursor.x := ventana.topLeft.x + 2;
-            v.cursor.y := ventana.bottomRight.y - 1;
-            limpiarLineaEnVentana(v);
-            if Length(msg) > 0 then
-                escribirSeguido(v, Copy(msg, 1, anchoInterno), color);
-            TextColor(White);
+            if anchoInterno >= 1 then
+            begin
+                v := ventana;
+                v.cursor.x := ventana.topLeft.x + 2;
+                v.cursor.y := ventana.bottomRight.y - 1;
+                limpiarLineaEnVentana(v);
+                if Length(msg) > 0 then
+                    escribirSeguido(v, Copy(msg, 1, anchoInterno), color);
+                TextColor(White);
+            end;
         end;
 
         procedure limpiarError(var form : registroFormulario);

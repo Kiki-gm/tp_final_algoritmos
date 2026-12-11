@@ -209,7 +209,6 @@ implementation
             v : infoVentana;
             filaActiva, editando : Boolean;
             colorBase : Byte;
-            strMonto : String;
         begin
             if form.ventana.topLeft.x <> 0 then
             begin
@@ -276,14 +275,12 @@ implementation
                     7:
                     begin
                         escribirSeguido(v, 'Suma Asegurada: $', colorBase);
-                        Str(poliza.sumaAsegurada:0:2, strMonto);
-                        escribirSeguido(v, strMonto, colorBase);
+                        escribirSeguido(v, realToString(poliza.sumaAsegurada), colorBase);
                     end;
                     8:
                     begin
                         escribirSeguido(v, 'Valor Cuota: $', colorBase);
-                        Str(poliza.valorCuota:0:2, strMonto);
-                        escribirSeguido(v, strMonto, colorBase);
+                        escribirSeguido(v, realToString(poliza.valorCuota), colorBase);
                     end;
                     9:
                     begin
@@ -730,8 +727,6 @@ implementation
         var
             k : tecla;
             d, m, a, d2, m2, a2 : Integer;
-            menuError : registroMenu;
-            seleccionError : Integer;
             errorMsg : String;
             esValido : Boolean;
         begin

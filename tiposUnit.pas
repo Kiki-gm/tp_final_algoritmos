@@ -13,7 +13,6 @@ type
     end;
     tCelular = String[32];
     tEmail = String[64];
-    // este pipo de aca abajo es un enumerador :)
     tipoCobertura = (responsabilidadCivil, incendioYRoboTotal, incendioYRoboTotalYParcial, terceroCompleto, todoRiesgo); 
     tPatente = String[7];
     tEstado = Boolean;

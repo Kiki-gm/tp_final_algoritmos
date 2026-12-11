@@ -9,7 +9,7 @@ interface
     function stringToReal(input : String): Real;
     function realToString(input : Real): String;
     function stringToInteger(input : String): Integer;
-    function integerToString(input : Integer): String;
+    function integerToString(input : LongInt): String;
     function realAStringRedondeado(input : Real; decimales : Word): String;
 
     function numeroConCeros(n, digitos : Integer) : String;
@@ -131,7 +131,7 @@ implementation
         Str(input:0:2, realToString);
     end;
     
-    function integerToString(input : Integer): String;
+    function integerToString(input : LongInt): String;
     begin
         Str(input, integerToString);
     end;

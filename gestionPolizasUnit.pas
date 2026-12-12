@@ -560,9 +560,9 @@ implementation
                                             begin
                                                 cargarAArbolPolizasOrdPatente(arbolPolizas, archivoPolizas);
                                                 obtenerPolizaArbolPolizasOrdPatente(arbolPolizas, form.textoTemp, polizaExistente, existePatente);
-                                                if existePatente then
+                                                if (existePatente) and (not (polizaExistente.estado)) then
                                                 begin
-                                                    if polizaExistente.DNI = completarCeros(dni) then
+                                                    if (polizaExistente.DNI = completarCeros(dni)) or ((polizaExistente.DNI <> completarCeros(dni)) and (not (polizaExistente.estado))) then
                                                     begin
                                                         patente := form.textoTemp;
                                                         form.completados[2] := true;

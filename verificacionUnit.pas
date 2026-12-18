@@ -1,4 +1,5 @@
 unit verificacionUnit;
+{$codepage UTF8}
 
 interface
     uses tiposUnit, dos, crt, polizasUnit;
@@ -540,53 +541,86 @@ implementation
         i : integer;
         temp : String;
         atFound : Boolean;
+
+        function esCaracterEmail(c : Char) : Boolean;
+        begin                           
+            esCaracterEmail := (esNumero(c) or esLetra(c) or (c = '.') or (c = '-') or (c = '_') or (c = '@'));
+        end;
+
     begin
         valid := True;
         atFound := false;
 
         for i := 1 to Length(mail) do 
         begin
-            if mail[i] = ' ' then
+            if esCaracterEmail(mail[i]) then
             begin
-                valid := false;
-                error := 'No se permiten espacios en los correos electronicos';
-            end;
-            
-            if (mail[i] = '@') then
-                atFound := true;
+                if (i = 1) then
+                begin
+                    if (mail[i] = '.') or (esNumero(mail[i])) then
+                    begin
+                        valid := false;
+                        error := 'caracter inicial inválido';  
+                    end;
+                end;
 
-            {Si hay más de una @ consecutiva, o una a los bordes, falso.
-            Además, busqué los sufijos de email más comunes del mundo. Si el sufijo usado no es uno de ellos, falso. 
-            Evidentemente, hay formas más sofisticadas de hacer esto.}
-            if (mail[i] = '@') and (i <> Length(mail)) then 
-            begin
-                if mail[i+1] = '@' then
+                if (mail[i] = '.') and (i < Length(mail)) then
                 begin
-                    valid := False;
-                    error := 'Doble @'; 
-                end
-                else if (i = 1) then 
-                begin
-                    valid := False;
-                    error := 'No hay caracteres antes del @';
-                end
-                else
-                begin
-                    temp := copy(mail,(i+1),(Length(mail) - i));
+                    if mail[i+1] = '.' then
+                    begin
+                        valid := false;
+                        error := 'No se permite ingresar dos puntos consecutivos';  
+                    end;  
+                end;
+                
 
-                    if (temp <> 'gmail.com') and 
-                       (temp <> 'hotmail.com') and
-                       (temp <> 'yahoo.com') then
+                if mail[i] = ' ' then
+                begin
+                    valid := false;
+                    error := 'No se permiten espacios en los correos electronicos';
+                end;
+                
+                if (mail[i] = '@') then
+                    atFound := true;
+
+                {Si hay más de una @ consecutiva, o una a los bordes, falso.
+                Además, busqué los sufijos de email más comunes del mundo. Si el sufijo usado no es uno de ellos, falso. 
+                Evidentemente, hay formas más sofisticadas de hacer esto.}
+                if (mail[i] = '@') and (i <> Length(mail)) then 
+                begin
+                    if mail[i+1] = '@' then
                     begin
                         valid := False;
-                        error := 'Dominio ingresado no valido';  
+                        error := 'Doble @'; 
+                    end
+                    else if (i = 1) then 
+                    begin
+                        valid := False;
+                        error := 'No hay caracteres antes del @';
+                    end
+                    else
+                    begin
+                        temp := copy(mail,(i+1),(Length(mail) - i));
+
+                        if (temp <> 'gmail.com') and 
+                        (temp <> 'hotmail.com') and
+                        (temp <> 'yahoo.com') then
+                        begin
+                            valid := False;
+                            error := 'Dominio ingresado no valido';  
+                        end;   
                     end;   
-                end;   
-            end 
-            else if (mail[i]) = '@' then
+                end 
+                else if (mail[i]) = '@' then
+                begin
+                    valid := False;  
+                    error := 'Dominio no ingresado';
+                end;
+            end
+            else 
             begin
-                valid := False;  
-                error := 'Dominio no ingresado';
+                valid := False;
+                error := 'Caracteres válidos: letras, números, arroba, punto, guión';
             end;
         end;
 

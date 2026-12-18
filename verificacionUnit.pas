@@ -20,6 +20,7 @@ interface
     function fechaAClave(f : tFecha) : LongInt;
     function calcularEdad(nac : tFecha) : Integer;
     function ajustarAnchoString(s : String; ancho : Integer) : String;
+    function ajustarAnchoStringPorIzquierda(s : String; ancho : Integer) : String;
 
     function completarCeros(dni : tDNI) : tDNI;
     function completarNumPol(numPol : tNumeroPoliza) : tNumeroPoliza;
@@ -210,6 +211,21 @@ implementation
                 res := res + ' ';
         end;
         ajustarAnchoString := res;
+    end;
+
+    function ajustarAnchoStringPorIzquierda(s : String; ancho : Integer) : String;
+    var
+        res : String;
+    begin
+        if Length(s) > ancho then //La información de la izquierda sigue siendo más importante, por lo que esta parte queda igual
+            res := Copy(s, 1, ancho)
+        else
+        begin
+            res := s;
+            while Length(res) < ancho do
+                res :=  ' ' + res;
+        end;
+        ajustarAnchoStringPorIzquierda := res;
     end;
         
     function completarNumPol(numPol : tNumeroPoliza) : tNumeroPoliza;
@@ -467,7 +483,7 @@ implementation
                 else if (address[i] = ' ') then
                 begin
                     spaceFound := true;
-                    if (i <= 2) then
+                    if (i = 1) then
                     begin
                         valid := false;
                         error := 'Direccion ingresada no valida';
@@ -477,6 +493,11 @@ implementation
                         valid := false;
                         error := 'Direccion ingresada no valida';
                     end;
+                    if (i = 2) and not (esNumero(address[i-1])) then
+                    begin
+                        valid := false;
+                        error := 'Direccion ingresada no valida';                      
+                    end;
                 end
                 else if (not esLetra(address[i])) and (not esNumero(address[i])) then
                 begin
@@ -484,7 +505,7 @@ implementation
                     error := 'Caracter ingresado no valido';
                 end;
                 
-                if esNumero(address[i]) then
+                if esNumero(address[i]) and (i = Length(address)) then
                 begin
                     numFound := true;
                 end;

@@ -371,7 +371,7 @@ implementation
         if ok then
         begin
             escribirFila(v, 1, ajustarAnchoString('Cobertura', 32) + ajustarAnchoString('Vig.', 7) +
-                         ajustarAnchoString('Recaud./mes', 14) + '% Ing', LightBlue);
+                         ajustarAnchoString('Recaud./mes', 14) + ajustarAnchoStringPorIzquierda('% Ing', 7), LightBlue);
             fila := 2;
             primeroListaEstadisticas(l);
             while not finListaEstadisticas(l) do
@@ -379,13 +379,16 @@ implementation
                 recuperarListaEstadisticas(l, dato);
                 escribirFila(v, fila, ajustarAnchoString(dato.etiqueta, 32) +
                              ajustarAnchoString(integerToString(dato.cantidad), 7) +
-                             ajustarAnchoString('$' + realToString(dato.monto), 14) +
-                             textoPorcentaje(dato.monto, totalMonto), White);
+                             ajustarAnchoStringPorIzquierda('$' + realToString(dato.monto), 11) +
+                             ajustarAnchoStringPorIzquierda(textoPorcentaje(dato.monto, totalMonto), 9), White);
                 Inc(fila);
                 siguienteListaEstadisticas(l);
+
+
+
             end;
-            escribirFila(v, fila, ajustarAnchoString('TOTAL', 32) + ajustarAnchoString(integerToString(total), 7) +
-                         ajustarAnchoString('$' + realToString(totalMonto), 14) + '100.00%', LightGreen);
+            escribirFila(v, fila, ajustarAnchoString('TOTAL', 32) + ajustarAnchoString(integerToString(total), 9) +
+                         ajustarAnchoString('$' + (realToString(totalMonto)), 11) + '100.00%', LightGreen);
 
             if porVencer30 > 0 then colorVenc := Yellow else colorVenc := White;
             if vencidas > 0 then colorVencidas := LightRed else colorVencidas := White;

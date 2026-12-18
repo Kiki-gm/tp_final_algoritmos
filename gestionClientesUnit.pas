@@ -592,7 +592,7 @@ implementation
                                 if confirmado then
                                     form.completados[form.seleccion] := true;
                                 dibujarFila(cliente, form, form.seleccion);
-                                dibujarFila(cliente, form, 7);
+                                dibujarFila(cliente, form, 8);
                             end;
                             3:
                             begin
@@ -600,7 +600,7 @@ implementation
                                 if confirmado then
                                     form.completados[3] := true;
                                 dibujarFila(cliente, form, 3);
-                                dibujarFila(cliente, form, 7);
+                                dibujarFila(cliente, form, 8);
                             end;
                             8:
                                 if todosCompletados(form) then

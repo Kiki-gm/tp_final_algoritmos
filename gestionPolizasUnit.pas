@@ -97,19 +97,19 @@ implementation
             limpio : String;
         begin
             anchoInterno := Integer(formulario.ventana.bottomRight.x) - Integer(formulario.ventana.topLeft.x) - 3;
-            if anchoInterno < 1 then
-                Exit;
+            if (anchoInterno >= 1) then
+            begin
+                limpio := '';
+                for i := 1 to anchoInterno do
+                    limpio := limpio + ' ';
 
-            limpio := '';
-            for i := 1 to anchoInterno do
-                limpio := limpio + ' ';
-
-            vMsg := formulario.ventana;
-            vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
-            vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
-            escribirSeguido(vMsg, limpio, White);
-            TextColor(White);
-            formulario.hayError := false;
+                vMsg := formulario.ventana;
+                vMsg.cursor.x := formulario.ventana.topLeft.x + 2;
+                vMsg.cursor.y := formulario.ventana.bottomRight.y - 1;
+                escribirSeguido(vMsg, limpio, White);
+                TextColor(White);
+                formulario.hayError := false;
+            end;
         end;
 
         procedure mostrarError(var formulario : registroFormularioPoliza; const msg : String);
@@ -848,14 +848,15 @@ implementation
             modificarPolizaEnArbol(aPolizas, poliza);
         end;
 
-        procedure menuFormularioPoliza(var fPol : tArchivoPolizas; var dummyInfo : infoVentana; modo : tModoFormularioPoliza; indiceRegistro : Integer; dni : tDNI; patente : tPatente; var poliza : datosPoliza; var registrado : Boolean);
+        procedure menuFormularioPoliza(var ArchivoDeClientes : tArchivoClientes; var arbolDeClientes : tArbolClientes; var fPol : tArchivoPolizas; var dummyInfo : infoVentana; modo : tModoFormularioPoliza; indiceRegistro : Integer; dni : tDNI; patente : tPatente; var poliza : datosPoliza; var registrado : Boolean);
         var
             form : registroFormularioPoliza;
             polizaCopia : datosPoliza;
             k : tecla;
             salir, confirmado, esValido : Boolean;
             errorMsg : String;
-            i : Integer;
+            i,searchedPos : Integer;
+            clienteTemp : datosCliente;
         begin
             registrado := false;
     
@@ -993,7 +994,15 @@ implementation
                                         poliza := polizaCopia;
 
                                         if modo = modoAltaPoliza then
-                                            registrarPoliza(fPol, poliza)
+                                        begin
+                                            //Se busca en el archivo, se extrae el perfil, se incrementa su cantidad de pólizas, y se vuelve a guardar.
+                                            registrarPoliza(fPol, poliza); 
+                                            searchedPos := buscarPosicionClientePorDNI(arbolDeClientes, poliza.dni);
+                                            clienteTemp := buscarDatosCliente(archivoDeClientes, searchedPos); //Agregar ArchivoDeClientes y arbolDeClientes.
+                                            inc(clienteTemp.cantPol);
+                                            modificarClienteEnArbolOrdDNI(arbolDeClientes, clienteTemp);
+                                            escribirArchivoClientes(archivoDeClientes, searchedPos, clienteTemp);
+                                        end
                                         else
                                             guardarPoliza(fPol, indiceRegistro, poliza);
 
@@ -1009,7 +1018,7 @@ implementation
             end;
         end;
 
-        procedure menuVisualizacionPoliza(var fPol : tArchivoPolizas; indiceRegistro : Integer; var poliza : datosPoliza);
+        procedure menuVisualizacionPoliza(var ArchivoDeClientes : tArchivoClientes; var arbolDeClientes : tArbolClientes; var fPol : tArchivoPolizas; indiceRegistro : Integer; var poliza : datosPoliza);
         var
             form : registroFormularioPoliza;
             k : tecla;
@@ -1017,7 +1026,8 @@ implementation
             menuOpciones : registroMenu;
             seleccionOpcion : Integer;
             menuConfirmacion : registroMenu;
-            selConf : Integer;
+            selConf, searchedPos : Integer;
+            clienteTemp : datosCliente;
         begin
             inicializarFormularioPoliza(form, modoVerPoliza);
             salir := false;
@@ -1043,7 +1053,7 @@ implementation
                         limpiarConsolaEn(menuOpciones.ventana);
 
                         case seleccionOpcion of
-                            1: menuFormularioPoliza(fPol, form.ventana, modoEditarPoliza, indiceRegistro, poliza.DNI, poliza.patente, poliza, polizaRegistrada);
+                            1: menuFormularioPoliza(ArchivoDeClientes, arbolDeClientes, fPol, form.ventana, modoEditarPoliza, indiceRegistro, poliza.DNI, poliza.patente, poliza, polizaRegistrada);
                             2:
                             begin
                                 inicializarMenu(menuConfirmacion);
@@ -1053,15 +1063,43 @@ implementation
                                 
                                 if poliza.estado then
                                     menuHorizontal('Esta seguro que desea dar de baja?', menuConfirmacion, selConf, 30, 1, 0, 12)
+                                    
                                 else
+                                begin
                                     menuHorizontal('Esta seguro que desea dar de alta?', menuConfirmacion, selConf, 30, 1, 0, 12);
+                                    {if selConf = 1 then
+                                    begin
+                                        searchedPos := buscarPosicionClientePorDNI(arbolDeClientes, poliza.dni);
+                                        clienteTemp := buscarDatosCliente(archivoDeClientes,searchedPos);
+                                        inc(clienteTemp.cantPol);
+                                        modificarClienteEnArbolOrdDNI(arbolDeClientes, clienteTemp);  
+                                        escribirArchivoClientes(archivoDeClientes, searchedPos, clienteTemp);
+                                    end;}
+                                end;
                                     
                                 limpiarConsolaEn(menuConfirmacion.ventana);
 
-                                if selConf = 1 then
+                                if (selConf = 1) and (not poliza.estado) then
                                 begin
                                     poliza.estado := not poliza.estado;
                                     guardarPoliza(fPol, indiceRegistro, poliza);
+
+                                    searchedPos := buscarPosicionClientePorDNI(arbolDeClientes, poliza.dni);
+                                    clienteTemp := buscarDatosCliente(archivoDeClientes,searchedPos); //Agregar ArchivoDeClientes y arbolDeClientes.
+                                    inc(clienteTemp.cantPol);
+                                    modificarClienteEnArbolOrdDNI(arbolDeClientes, clienteTemp);  
+                                    escribirArchivoClientes(archivoDeClientes, searchedPos, clienteTemp);
+                                end 
+                                else if (selConf = 1) and (poliza.estado) then
+                                begin
+                                    poliza.estado := not poliza.estado;
+                                    guardarPoliza(fPol, indiceRegistro, poliza);
+
+                                    searchedPos := buscarPosicionClientePorDNI(arbolDeClientes, poliza.dni);
+                                    clienteTemp := buscarDatosCliente(archivoDeClientes,searchedPos); //Agregar ArchivoDeClientes y arbolDeClientes.
+                                    dec(clienteTemp.cantPol);
+                                    modificarClienteEnArbolOrdDNI(arbolDeClientes, clienteTemp);  
+                                    escribirArchivoClientes(archivoDeClientes, searchedPos, clienteTemp);
                                 end;
                             end;
                         end;
@@ -1096,7 +1134,7 @@ implementation
                         cliente := buscarDatosCliente(fClientes, indiceCliente);
                         
                         if cliente.estado then
-                            menuFormularioPoliza(fPolizas, auxWindInfo, modoAltaPoliza, -1, dniStr, patenteStr, poliza, polizaRegistrada)
+                            menuFormularioPoliza(fClientes, aClientes, fPolizas, auxWindInfo, modoAltaPoliza, -1, dniStr, patenteStr, poliza, polizaRegistrada)
                         else
                         begin
                             ClrScr;
@@ -1118,7 +1156,7 @@ implementation
             else
                 begin
                     leerArchivoPolizas(fPolizas, indicePoliza, poliza);
-                    menuVisualizacionPoliza(fPolizas, indicePoliza, poliza);
+                    menuVisualizacionPoliza(fClientes, aClientes, fPolizas, indicePoliza, poliza);
                 end;
         end;
     end;

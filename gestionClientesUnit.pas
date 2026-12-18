@@ -1,4 +1,6 @@
 unit gestionClientesUnit;
+{$codepage UTF8}
+
 
 interface
     uses crt, Dos, interfazDeUsuarioUnit, arbolClientesUnit, archivoClientesUnit, verificacionUnit, tiposUnit, clientesUnit; 
@@ -31,7 +33,7 @@ implementation
             registroFormulario = record
                 modo          : tModoFormulario;
                 ventana       : infoVentana; 
-                seleccion     : 1..7;
+                seleccion     : 1..8;
                 editandoTexto : Boolean;
                 hayError      : Boolean;
                 textoTemp     : String;
@@ -93,16 +95,16 @@ implementation
             anchoInterno : Integer;
         begin
             anchoInterno := Integer(ventana.bottomRight.x) - Integer(ventana.topLeft.x) - 3;
-            if anchoInterno < 1 then
-                Exit;
-
-            v := ventana;
-            v.cursor.x := ventana.topLeft.x + 2;
-            v.cursor.y := ventana.bottomRight.y - 1;
-            limpiarLineaEnVentana(v);
-            if Length(msg) > 0 then
-                escribirSeguido(v, Copy(msg, 1, anchoInterno), color);
-            TextColor(White);
+            if (anchoInterno >= 1) then
+            begin
+                v := ventana;
+                v.cursor.x := ventana.topLeft.x + 2;
+                v.cursor.y := ventana.bottomRight.y - 1;
+                limpiarLineaEnVentana(v);
+                if Length(msg) > 0 then
+                    escribirSeguido(v, Copy(msg, 1, anchoInterno), color);
+                TextColor(White);
+            end;
         end;
 
         procedure limpiarError(var form : registroFormulario);
@@ -122,8 +124,10 @@ implementation
         begin
             repeat
                 sel := sel + delta;
-                if sel < 1 then sel := 7;
-                if sel > 7 then sel := 1;
+                if (sel < 1) then sel := 8;
+                if (sel = 7) and (delta = 1) then sel := 8;
+                if (sel = 7) and (delta = -1) then sel := 6;
+                if (sel > 8) then sel := 1;
             until sel <> 6;
             moverSeleccion := sel;
         end;
@@ -146,7 +150,7 @@ implementation
         begin
             form.modo := modo;
             if modo = modoVer then
-                form.seleccion := 7
+                form.seleccion := 8
             else
                 form.seleccion := 1;
             form.editandoTexto := false;
@@ -258,6 +262,11 @@ implementation
 
                     7:
                     begin
+                        escribirSeguido(v, 'Cantidad de Pólizas activas: ' + integerToString(cliente.cantPol),colorBase);  
+                    end;
+
+                    8:
+                    begin
                         case form.modo of
                             modoVer:
                                 escribirSeguido(v, '--- EDITAR ---', colorBase);
@@ -293,10 +302,10 @@ implementation
                 modoEditar: titulo := 'Modificacion de Cliente con DNI: ' + cliente.DNI;
             end;
 
-            form.ventana := dibujarVentana(titulo, 62, 7, 0, 0);
 
-            for i := 1 to 7 do
-                dibujarFila(cliente, form, i);
+            form.ventana := dibujarVentana(titulo, 62, 8, 0, 0);
+            for i := 1 to 8 do
+                dibujarFila(cliente, form, i)
         end;
 
         procedure moverFila(cliente : datosCliente; var form : registroFormulario; delta : Integer);
@@ -495,7 +504,8 @@ implementation
                                     guardarCliente(f, indiceRegistro, cliente);
                                 dibujarFila(cliente, form, 3);
                             end;
-                            7:
+
+                            8: 
                             begin
                                 inicializarMenu(menuConfirmacion);
                                 agregarOpcion(menuConfirmacion, 'Si');
@@ -592,7 +602,7 @@ implementation
                                 dibujarFila(cliente, form, 3);
                                 dibujarFila(cliente, form, 7);
                             end;
-                            7:
+                            8:
                                 if todosCompletados(form) then
                                 begin
                                     agregarCliente(f, cliente);

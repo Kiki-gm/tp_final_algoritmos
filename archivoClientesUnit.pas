@@ -141,6 +141,7 @@ implementation
         c.celular := '';
         c.email := '';
         c.estado := true;
+        c.cantPol := 0;
     end;
 
     //En un futuro se sustituirá por un árbol de búsqueda.

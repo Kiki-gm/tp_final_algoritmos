@@ -12,6 +12,7 @@ type
         celular : tCelular;
         email : tEmail;    
         estado : tEstado;
+        cantPol : tCantPol;
     end;
 
 {Se añaden acá por ahora, para evitar un choque de dependencias entre tiposUnit,clientesUnit y verificationUnit}

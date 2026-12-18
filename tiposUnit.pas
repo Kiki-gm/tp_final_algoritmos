@@ -14,6 +14,7 @@ type
     tCelular = String[32];
     tEmail = String[64];
     tipoCobertura = (responsabilidadCivil, incendioYRoboTotal, incendioYRoboTotalYParcial, terceroCompleto, todoRiesgo); 
+    tCantPol = Integer;
     tPatente = String[7];
     tEstado = Boolean;
     tMarca = String[20];
